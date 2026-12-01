@@ -1,0 +1,14 @@
+{
+  "name": "qa-companion-and-helper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Companion page, test data and automated checks for the QA Engineer technical home assignment",
+  "scripts": {
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "test": "playwright test",
+    "test:py": "python3 -m pytest -q test-data-factory tools"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
