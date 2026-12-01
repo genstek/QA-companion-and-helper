@@ -1,12 +1,11 @@
-import shutil
-
 import pytest
 
 import check_submission as cs
 import sync_answers
 
 
-@pytest.mark.skipif(not shutil.which("pandoc"), reason="pandoc not installed")
+@pytest.mark.skipif(sync_answers.pandoc_version() != sync_answers.PANDOC_VERSION,
+                    reason=f"needs pandoc {sync_answers.PANDOC_VERSION} (CI installs it)")
 def test_answers_md_is_generated_from_the_current_docx():
     assert sync_answers.OUT.read_text(encoding="utf-8") == sync_answers.build(), (
         "docs/ANSWERS.md is out of date: run python3 tools/sync_answers.py"

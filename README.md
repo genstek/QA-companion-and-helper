@@ -62,7 +62,7 @@ If Playwright cannot download Chromium, point it at an installed browser:
 `docs/QA_Home_Assignment_Gennady_Glukhov.docx` is the submission. Edit it in Word, then:
 
 ```bash
-python3 tools/sync_answers.py        # regenerate docs/ANSWERS.md for the page (needs pandoc)
+python3 tools/sync_answers.py        # regenerate docs/ANSWERS.md for the page (needs pandoc 3.1.3)
 ```
 
 ```bash
