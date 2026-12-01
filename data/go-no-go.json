@@ -1,0 +1,17 @@
+{
+  "source": "docs/ANSWERS.md, Part 3, Question 5.",
+  "conditions": [
+    { "id": "cause", "text": "The crash cause of the Item Service pod is identified (logs --previous, describe pod).", "required": true },
+    { "id": "staging", "text": "The fix is verified in staging with 2 replicas, production-like memory limits and a pod kill during processing.", "required": true },
+    { "id": "regression", "text": "The item-creation regression suite passes.", "required": true },
+    { "id": "unrelated", "text": "The hotfix does not touch the Item Service or the upload flow (if it is unrelated to this bug).", "required": false },
+    { "id": "mitigation", "text": "Mitigation is in place: crashing pod replaced or healthy replicas scaled up, restarts monitored.", "required": false },
+    { "id": "recovery", "text": "Lost uploads are listed (reconcile query) and a recovery or user-notification plan exists.", "required": false }
+  ],
+  "fields": [
+    { "id": "started", "label": "Problem started", "placeholder": "e.g. 2026-06-07" },
+    { "id": "lost", "label": "Lost uploads so far", "placeholder": "e.g. 412" },
+    { "id": "owner", "label": "Root-cause owner", "placeholder": "e.g. Item Service lead" },
+    { "id": "next", "label": "Next update", "placeholder": "e.g. tomorrow 09:00" }
+  ]
+}

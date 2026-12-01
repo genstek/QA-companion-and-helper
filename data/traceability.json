@@ -1,0 +1,38 @@
+{
+  "source": "docs/ANSWERS.md (Parts 1 and 2). Edit both together.",
+  "risks": [
+    { "id": "R1", "title": "Silent image drop at the 50 MB limit", "likelihood": "High", "impact": "High", "questions": ["Q1", "Q2"] },
+    { "id": "R2", "title": "Large documents break the asynchronous end-to-end flow", "likelihood": "Medium", "impact": "High", "questions": [] },
+    { "id": "R3", "title": "Standard (non-T_) templates change behaviour", "likelihood": "Low", "impact": "High", "questions": [] },
+    { "id": "R4", "title": "The AI matches images to the wrong fields", "likelihood": "High", "impact": "Medium", "questions": [] },
+    { "id": "R5", "title": "The \"text + at least one image\" rule is undefined for edge cases", "likelihood": "High", "impact": "Medium", "questions": ["Q3"] },
+    { "id": "R6", "title": "Format-specific extraction gaps", "likelihood": "Medium", "impact": "Medium", "questions": ["Q4"] },
+    { "id": "R7", "title": "Multi-language input and the 250-character description limit", "likelihood": "Medium", "impact": "Medium", "questions": ["Q5"] },
+    { "id": "R8", "title": "Permissions and access to template configuration", "likelihood": "Low", "impact": "High", "questions": [] },
+    { "id": "R9", "title": "Security and privacy of documents sent to the AI", "likelihood": "Medium", "impact": "High", "questions": [], "gap_reason": "Full security testing is outside this suite (Part 1.1, R9)." }
+  ],
+  "questions": [
+    { "id": "Q1", "title": "How exactly is the 50 MB limit applied?" },
+    { "id": "Q2", "title": "Can the silent drop be made observable?" },
+    { "id": "Q3", "title": "What happens when the AI would create an image-only field?" },
+    { "id": "Q4", "title": "Which formats are in scope?" },
+    { "id": "Q5", "title": "How is the 250-character limit counted, and is CJK in scope?" }
+  ],
+  "areas": ["Size limit", "Field composition", "Gating & compatibility", "Permissions", "Formats", "Description field", "Reliability"],
+  "testCases": [
+    { "id": "TC-01", "title": "50 MB boundary: just below, exactly at, and just above the limit", "priority": "P1", "area": "Size limit", "risks": ["R1"], "automation": { "decision": "automate", "level": "API / service, AI mocked" } },
+    { "id": "TC-02", "title": "Which images are dropped: document order and stop vs skip", "priority": "P1", "area": "Size limit", "risks": ["R1"], "automation": { "decision": "automate", "level": "API / service, AI mocked" } },
+    { "id": "TC-03", "title": "Dropped images are visible to support in backend logs", "priority": "P1", "area": "Size limit", "risks": ["R1"], "automation": { "decision": "automate", "level": "Log / metrics API" } },
+    { "id": "TC-04", "title": "HTML Editor field: images keep their original position", "priority": "P1", "area": "Field composition", "risks": ["R4", "R6"], "automation": { "decision": "manual", "level": "Manual + evaluation set" } },
+    { "id": "TC-05", "title": "Upload fields: each image is matched to the right field", "priority": "P1", "area": "Field composition", "risks": ["R4", "R5"], "automation": { "decision": "manual", "level": "Manual + evaluation set" } },
+    { "id": "TC-06", "title": "No image-only field when the source has an image without text", "priority": "P1", "area": "Field composition", "risks": ["R5"], "automation": { "decision": "manual", "level": "Manual until Q3 is answered, then API" } },
+    { "id": "TC-07", "title": "Standard templates are unaffected (backward compatibility)", "priority": "P1", "area": "Gating & compatibility", "risks": ["R3"], "automation": { "decision": "automate", "level": "API" } },
+    { "id": "TC-08", "title": "Feature activation depends on the exact \"T_\" prefix", "priority": "P2", "area": "Gating & compatibility", "risks": ["R3"], "automation": { "decision": "automate", "level": "API" } },
+    { "id": "TC-09", "title": "Permissions are enforced in the UI and the API", "priority": "P1", "area": "Permissions", "risks": ["R8"], "automation": { "decision": "automate", "level": "API" } },
+    { "id": "TC-10", "title": "Excel: inline images are not extracted; XLS floating images go below the text", "priority": "P2", "area": "Formats", "risks": ["R6"], "automation": { "decision": "automate", "level": "Extraction stage, AI mocked" } },
+    { "id": "TC-11", "title": "GIF: only the first frame is used", "priority": "P2", "area": "Formats", "risks": ["R5", "R6"], "automation": { "decision": "automate", "level": "Extraction stage, AI mocked" } },
+    { "id": "TC-12", "title": "Field description: 250-character limit, Unicode and tooltip", "priority": "P2", "area": "Description field", "risks": ["R7"], "automation": { "decision": "automate", "level": "UI component + API" } },
+    { "id": "TC-13", "title": "A failure never ends in a silent \"success\"", "priority": "P1", "area": "Reliability", "risks": ["R2"], "automation": { "decision": "automate", "level": "Integration in QA with fault injection (nightly)" } },
+    { "id": "TC-14", "title": "Damaged and converted images do not break the item", "priority": "P2", "area": "Formats", "risks": ["R6"], "automation": { "decision": "automate", "level": "Extraction stage, AI mocked" } }
+  ]
+}

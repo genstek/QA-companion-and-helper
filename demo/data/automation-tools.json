@@ -1,0 +1,329 @@
+{
+  "intro": "DEMO DATA. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+  "categories": [
+    {
+      "id": "ui",
+      "name": "UI end-to-end",
+      "need": "Lorem ipsum: what this kind of test must prove for this feature.",
+      "tools": [
+        {
+          "name": "Tool A (demo)",
+          "fit": "recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-04",
+            "TC-12"
+          ]
+        },
+        {
+          "name": "Tool B (demo)",
+          "fit": "alternative",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-04"
+          ]
+        },
+        {
+          "name": "Tool C (demo)",
+          "fit": "not-recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": []
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "name": "API and service",
+      "need": "Lorem ipsum: what this kind of test must prove for this feature.",
+      "tools": [
+        {
+          "name": "Tool A (demo)",
+          "fit": "recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-01",
+            "TC-02",
+            "TC-07",
+            "TC-08",
+            "TC-09"
+          ]
+        },
+        {
+          "name": "Tool B (demo)",
+          "fit": "alternative",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-01"
+          ]
+        },
+        {
+          "name": "Tool C (demo)",
+          "fit": "not-recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": []
+        }
+      ]
+    },
+    {
+      "id": "contract",
+      "name": "Contract between services",
+      "need": "Lorem ipsum: what this kind of test must prove for this feature.",
+      "tools": [
+        {
+          "name": "Tool A (demo)",
+          "fit": "recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-13"
+          ]
+        },
+        {
+          "name": "Tool B (demo)",
+          "fit": "alternative",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-13"
+          ]
+        },
+        {
+          "name": "Tool C (demo)",
+          "fit": "not-recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": []
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "name": "Load and performance",
+      "need": "Lorem ipsum: what this kind of test must prove for this feature.",
+      "tools": [
+        {
+          "name": "Tool A (demo)",
+          "fit": "recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-01"
+          ]
+        },
+        {
+          "name": "Tool B (demo)",
+          "fit": "alternative",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-01"
+          ]
+        },
+        {
+          "name": "Tool C (demo)",
+          "fit": "not-recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": []
+        }
+      ]
+    },
+    {
+      "id": "chaos",
+      "name": "Fault injection",
+      "need": "Lorem ipsum: what this kind of test must prove for this feature.",
+      "tools": [
+        {
+          "name": "Tool A (demo)",
+          "fit": "recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-13"
+          ]
+        },
+        {
+          "name": "Tool B (demo)",
+          "fit": "alternative",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-13"
+          ]
+        },
+        {
+          "name": "Tool C (demo)",
+          "fit": "not-recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": []
+        }
+      ]
+    },
+    {
+      "id": "ai-eval",
+      "name": "AI output quality",
+      "need": "Lorem ipsum: what this kind of test must prove for this feature.",
+      "tools": [
+        {
+          "name": "Tool A (demo)",
+          "fit": "recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-04",
+            "TC-05"
+          ]
+        },
+        {
+          "name": "Tool B (demo)",
+          "fit": "alternative",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": [
+            "TC-04"
+          ]
+        },
+        {
+          "name": "Tool C (demo)",
+          "fit": "not-recommended",
+          "note": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+          "pros": [
+            "Lorem ipsum dolor",
+            "Sit amet consectetur"
+          ],
+          "cons": [
+            "Sed do eiusmod",
+            "Tempor incididunt"
+          ],
+          "testCases": []
+        }
+      ]
+    }
+  ]
+}
