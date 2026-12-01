@@ -12,7 +12,7 @@ assumption, test against it, and list the question that would remove it.
 **Working assumptions** (used throughout; each one is tied to a clarifying question in 1.2):
 
 | ID | Assumption | Question |
-|----|---------------------------------------------------------------------------------|----|
+|-------|---------------------------------------------------------------------------|-------------|
 | A1 | "50 MB" means 52,428,800 bytes (50 × 1024²). The decimal reading (50,000,000 bytes) is covered by a dataset that tells the two apart. | Q1 |
 | A2 | "First images" means order of appearance in the document (pages, slides, sheets; top to bottom). | Q1 |
 | A3 | The first image that does not fit and every image after it are dropped. A total of exactly 50 MB is still processed. | Q1 |
@@ -24,8 +24,8 @@ assumption, test against it, and list the question that would remove it.
 
 ## 1.1 Risk Identification
 
-| #  | Risk                                                                 | Likelihood | Impact |
-|----|----------------------------------------------------------------------|------------|--------|
+| # | Risk | Likelihood | Impact |
+|-------|--------------------------------------------------------------|----------------|-------------|
 | R1 | Silent image drop at the 50 MB limit                                 | High       | High   |
 | R2 | Large documents break the asynchronous end-to-end flow               | Medium     | High   |
 | R3 | Standard (non-T_) templates change behaviour                         | Low        | High   |
@@ -167,7 +167,7 @@ assumption, test against it, and list the question that would remove it.
 ## 1.3 What Would You Automate?
 
 | Scenario | Decision | Level | Rationale |
-|------------------|----------|--------------|-----------------------------------------------------|
+|----------------------------|---------------|------------------|---------------------------------------|
 | 50 MB boundaries, ordering, stop vs skip (TC-01, TC-02) | Automate | API / service, AI mocked | A deterministic rule with many data permutations and high regression risk. The factory generates the data, and its manifest holds the expected results. |
 | Dropped-image log or metric (TC-03) | Automate | Log / metrics API | Cheap once the log line exists. It protects support's ability to diagnose. |
 | T_ gating and backward compatibility (TC-07, TC-08) | Automate | API | It protects every customer, is stable and fast, and fits every regression run. |
@@ -244,14 +244,14 @@ assumption, test against it, and list the question that would remove it.
 ### TC-01 · 50 MB boundary: just below, exactly at, and just above the limit
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P1 |
 | Covers | R1; assumptions A1, A3, A4 |
 | Preconditions | Common setup; logged in as `cm.create@qa` |
 | Test data | Cases `boundary-below`, `boundary-exact`, `boundary-above`, `unit-discriminator`: 6 images each, one after each text paragraph |
 
 | Data | Image sizes (bytes) | Total (bytes) | Expected |
-|-------|----------------------------------|---------------------------|----------------------------------|
+|---------|-------------------------------|---------------------------|---------------------------------|
 | D1 | 5 × 8,738,133 + 8,738,134 | 52,428,799 (limit − 1) | All 6 images present |
 | D2 | 5 × 8,738,133 + 8,738,135 | 52,428,800 (limit) | All 6 images present |
 | D3 | 5 × 8,738,133 + 8,738,136 | 52,428,801 (limit + 1) | IMG-01 to IMG-05 present, IMG-06 absent |
@@ -288,14 +288,14 @@ brings the total to 51,000,000, which is above 50,000,000 but below 52,428,800.
 ### TC-02 · Which images are dropped: document order and stop vs skip
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P1 |
 | Covers | R1; assumptions A2, A3 |
 | Preconditions | Common setup; logged in as `cm.create@qa`; template `T_QA_Limit` |
 | Test data | Cases `order-big-first`, `order-small-first`, `single-oversized` |
 
 | Data | Images in document order (bytes) | Expected under A3 (stop) | If behaviour is "skip" instead |
-|------|----------------------------------------------|-------------------|-------------------|
+|---------|-----------------------------------------------|----------------------|----------------------|
 | D1 | red 31,457,280 · green 26,214,400 · blue 1,048,576 | red only | red and blue |
 | D2 | red 1,048,576 · green 26,214,400 · blue 31,457,280 | red and green | red and green |
 | D3 | red 1,048,576 · green 53,000,000 · blue 2,097,152 | red only | red and blue |
@@ -324,7 +324,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-03 · Dropped images are visible to support in backend logs
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P1 (depends on the answer to Q2) |
 | Covers | R1 |
 | Preconditions | TC-01 D3 and TC-02 D1 have been run; their request ids are known; DevOps access to the Document Processing logs |
@@ -348,7 +348,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-04 · HTML Editor field: images keep their original position
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P1 |
 | Covers | R4, R6 |
 | Preconditions | Common setup; logged in as `cm.create@qa`; template `T_QA_Limit` |
@@ -372,7 +372,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-05 · Upload fields: each image is matched to the right field
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P1 |
 | Covers | R4, R5 |
 | Preconditions | Common setup; logged in as `cm.create@qa`; template `T_QA_Article`, plus a copy `T_QA_Article_NoDesc` with the field descriptions left empty |
@@ -401,7 +401,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-06 · No image-only field when the source has an image without text
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P1 |
 | Covers | R5 |
 | Preconditions | Common setup; logged in as `cm.create@qa`; template `T_QA_Article` |
@@ -426,7 +426,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-07 · Standard templates are unaffected (backward compatibility)
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P1 |
 | Covers | R3 |
 | Preconditions | Common setup; template `QA_Standard_Article`. A baseline item created from the same documents on the current production version (or on staging before the deploy). |
@@ -451,7 +451,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-08 · Feature activation depends on the exact "T_" prefix
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P2 |
 | Covers | R3; assumption A5 |
 | Preconditions | Common setup. A template admin has created templates with these subtype identifiers (via the UI, or API/seed data where the UI does not allow the name): `T_Gate`, `T_`, `t_gate`, `XT_Gate`, `T-Gate`, `TGate`. There is also one template with display name "T_Display" and subtype `Std_Display`. |
@@ -466,7 +466,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 **Expected results**
 
 | Subtype identifier | Description input | Images in item |
-|-------------------------------|----------------------|----------------------|
+|--------------------------------------------------|-------------------------|-------------------------|
 | `T_Gate`, `T_` | Yes | Yes |
 | `t_gate` (A5: case-sensitive) | No | No |
 | `XT_Gate`, `T-Gate`, `TGate` | No | No |
@@ -475,7 +475,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-09 · Permissions are enforced in the UI and the API
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P1 |
 | Covers | R8 |
 | Preconditions | Common setup; an API client (Postman or curl) with a session token for each of the three users; one existing item created from `T_QA_Article` |
@@ -500,7 +500,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-10 · Excel: inline images are not extracted; XLS floating images go below the text
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P2 |
 | Covers | R6 |
 | Preconditions | Common setup; logged in as `cm.create@qa`; template `T_QA_Limit` |
@@ -521,7 +521,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-11 · GIF: only the first frame is used
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P2 |
 | Covers | R5, R6 |
 | Preconditions | Common setup; logged in as `cm.create@qa`; template `T_QA_Article` |
@@ -543,7 +543,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-12 · Field description: 250-character limit, Unicode and tooltip
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P2 |
 | Covers | R7; assumption A6 |
 | Preconditions | Common setup; template editor for `T_QA_Article` open on the *Body* field; API client available |
@@ -573,7 +573,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-13 · A failure never ends in a silent "success"
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P1 |
 | Covers | R2 (and the production bug in Part 3) |
 | Preconditions | Common setup; DevOps support in the QA namespace; Item Service running with 2 replicas, as in production; access to logs, PostgreSQL and MySQL |
@@ -603,7 +603,7 @@ and adding 31,457,280 gives 58,720,256, so blue does not fit. In D3, the green i
 ### TC-14 · Damaged and converted images do not break the item
 
 | Field | Value |
-|-------------------|-------------------------------------------------------------------|
+|--------------------|--------------------------------------------------------------------------------|
 | Priority | P2 |
 | Covers | R6 |
 | Preconditions | Common setup; logged in as `cm.create@qa`; template `T_QA_Limit` |
@@ -872,7 +872,7 @@ with scores, in the interactive version:
 Every answer is scored against the same ten criteria (0 = missing, 1 = partial, 2 = done well):
 
 | Criterion | What I check |
-|--------------------------------------------|----------------------------------------------------|
+|---------------------------------------------|-------------------------------------------------------|
 | Boundary arithmetic is correct | Every byte total and limit ± 1 value recomputed by hand |
 | Surfaces the real ambiguities | MB unit, stop vs skip, what "first" means, measurement stage |
 | Asserts the rule where it is enforced | Extraction stage or mocked AI, not only the AI-generated item |
