@@ -1,5 +1,5 @@
 // 50 MB lab: which images survive under each reading of the requirement?
-import { fetchJson, escapeHtml } from './app.js';
+import { fetchJson, escapeHtml, downloadBlob } from './app.js';
 import {
   LIMITS, ASSUMPTION, select, allInterpretations, interpretationKey, describeInterpretation,
 } from './limit-rule.js';
@@ -70,6 +70,15 @@ export async function initLab() {
           </table>
         </div>
         <div class="ambiguity" data-testid="lab-ambiguity"></div>
+        <div class="downloads" data-testid="lab-downloads">
+          <strong>Download this dataset</strong>
+          <button type="button" class="button" data-testid="lab-download-docx">DOCX</button>
+          <button type="button" class="button" data-testid="lab-download-zip">Images (.zip)</button>
+          <button type="button" class="button" data-testid="lab-download-manifest">manifest.json</button>
+          <span class="note" data-testid="lab-download-status"></span>
+          <p class="note">Generated in your browser: valid PNGs of the exact sizes above, colour-coded by position, stored
+            uncompressed. Same sizes as <code>test-data-factory/factory.py</code>; the padding bytes differ.</p>
+        </div>
       </div>
     </div>`;
 
@@ -89,7 +98,37 @@ export async function initLab() {
   });
   root.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach((el) => el.addEventListener('change', update));
 
+  root.querySelector('[data-testid="lab-download-docx"]').addEventListener('click', () => download('docx'));
+  root.querySelector('[data-testid="lab-download-zip"]').addEventListener('click', () => download('zip'));
+  root.querySelector('[data-testid="lab-download-manifest"]').addEventListener('click', () => download('manifest'));
+
   applyPreset('boundary-above');
+}
+
+async function download(kind) {
+  const status = document.querySelector('[data-testid="lab-download-status"]');
+  let sizes;
+  try {
+    sizes = parseSizes(state.sizes.value);
+  } catch (error) {
+    status.textContent = error.message;
+    return;
+  }
+  const preset = state.cases.find((c) => c.id === state.preset.value);
+  const id = preset ? preset.id : 'custom';
+  const title = preset ? preset.title : 'Custom sizes';
+  status.textContent = 'Generating…';
+  await new Promise((r) => setTimeout(r, 30)); // let the status paint before heavy work
+  try {
+    const fx = await import('./fixtures.js');
+    const images = fx.caseImages(sizes, preset?.kinds ?? []);
+    if (kind === 'docx') downloadBlob(`${id}.docx`, fx.buildDocx(`Test document: ${title}`, images));
+    if (kind === 'zip') downloadBlob(`${id}-images.zip`, fx.zipStored(images.map((i) => [`${i.label}.png`, i.data])));
+    if (kind === 'manifest') downloadBlob(`${id}-manifest.json`, JSON.stringify(fx.manifest(id, title, images), null, 2), 'application/json');
+    status.textContent = `Ready: ${fmt(sizes.reduce((a, b) => a + b, 0))} bytes of images.`;
+  } catch (error) {
+    status.textContent = error.message;
+  }
 }
 
 function applyPreset(id) {
