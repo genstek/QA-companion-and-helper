@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QA Home Assignment · Companion</title>
+  <meta name="description" content="Companion page for the QA Engineer technical home assignment: full answers, a 50 MB limit lab, automation and the Part 4 AI review.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow">QA Engineer · Technical Home Assignment</p>
+      <h1>AI-powered document-to-item creation with image support</h1>
+      <p class="lede">Companion to the written submission: the full answers, an interactive model of
+        the 50 MB image limit, what is automated, and the Part 4 comparison of AI tools.</p>
+      <nav class="tabs" role="tablist" aria-label="Sections" data-testid="tabs">
+        <a href="#overview" role="tab" data-tab="overview" data-testid="tab-overview">Overview</a>
+        <a href="#answers" role="tab" data-tab="answers" data-testid="tab-answers">Full answers</a>
+        <a href="#lab" role="tab" data-tab="lab" data-testid="tab-lab">50 MB lab</a>
+        <a href="#automation" role="tab" data-tab="automation" data-testid="tab-automation">Automation</a>
+        <a href="#ai-review" role="tab" data-tab="ai-review" data-testid="tab-ai-review">Part 4 · AI review</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ============================================================ Overview -->
+    <section data-panel="overview" data-testid="panel-overview" role="tabpanel">
+      <div class="grid">
+        <article class="card">
+          <h2>Part 1 · Story analysis</h2>
+          <p class="meta">35% of the score</p>
+          <ul>
+            <li>9 risks, ranked by likelihood and impact. The top one is the <strong>silent image drop</strong> at 50 MB.</li>
+            <li>5 clarifying questions, each tied to a stated working assumption.</li>
+            <li>An automate-vs-manual split, from API-level boundary checks to a scored evaluation of AI quality.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h2>Part 2 · Test cases</h2>
+          <p class="meta">25% of the score</p>
+          <ul>
+            <li>A ranked coverage decision, plus what is deliberately left out.</li>
+            <li>14 executable test cases with exact byte values and the arithmetic behind them.</li>
+            <li>Test data from a <a href="#automation">reproducible factory</a> that generates exact-size, colour-coded images.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h2>Part 3 · Investigation</h2>
+          <p class="meta">25% of the score</p>
+          <ul>
+            <li>Document Processing finishes, but the <strong>Item Service never acknowledges</strong> the completion event.</li>
+            <li>One of two Item Service pods is in CrashLoopBackOff. That is consistent with roughly 30% of uploads failing.</li>
+            <li>A cross-database reconcile, data recovery, and a Go/No-Go message with clear criteria.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h2>Part 4 · AI tool usage</h2>
+          <p class="meta">10% of the score</p>
+          <ul>
+            <li><strong>Same prompt, same rubric, every tool</strong>: Gemini, ChatGPT and Grok.</li>
+            <li>Tools that have not been run are shown as <em>not run yet</em>. No output is simulated.</li>
+            <li><a href="#ai-review">Open the comparison</a>.</li>
+          </ul>
+        </article>
+      </div>
+
+      <h2 class="section-title">Working assumptions</h2>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Assumption</th><th>Question</th></tr></thead>
+          <tbody>
+            <tr><td>A1</td><td>"50 MB" means 52,428,800 bytes (50 × 1024²). A dataset of 51,000,000 bytes tells the two readings apart.</td><td>Q1</td></tr>
+            <tr><td>A2</td><td>"First images" means order of appearance in the document.</td><td>Q1</td></tr>
+            <tr><td>A3</td><td>The first image that does not fit and every image after it are dropped; exactly 50 MB is allowed.</td><td>Q1</td></tr>
+            <tr><td>A4</td><td>Size is measured on each embedded image file, before any conversion.</td><td>Q1</td></tr>
+            <tr><td>A5</td><td>The "T_" check is case-sensitive, on the internal subtype identifier.</td><td>—</td></tr>
+            <tr><td>A6</td><td>The 250-character limit counts Unicode code points, in both UI and API.</td><td>Q5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">The official submission is the Word document <code>docs/QA_Home_Assignment_Gennady_Glukhov.docx</code>, built from <code>docs/ANSWERS.md</code>.</p>
+    </section>
+
+    <!-- ============================================================= Answers -->
+    <section data-panel="answers" data-testid="panel-answers" role="tabpanel" hidden>
+      <div id="answers-root" data-testid="answers-root"><p class="loading">Loading answers…</p></div>
+    </section>
+
+    <!-- ================================================================= Lab -->
+    <section data-panel="lab" data-testid="panel-lab" role="tabpanel" hidden>
+      <div class="card" style="margin-bottom:16px">
+        <h2>50 MB lab: which images survive?</h2>
+        <p>The story says: <em>"Total image size limit is 50 MB per document. If the total exceeds this,
+          the system processes only the first images up to the limit. Additional images are silently ignored."</em>
+          That sentence can be read eight ways (unit × stop/skip × inclusive). Pick a dataset from Part 2, or
+          enter your own sizes, and see which images are processed and whether the readings disagree.</p>
+        <p class="note">Same cases and the same rule as the Python factory (<code>test-data-factory/cases.json</code>).
+          The automated tests check that both implementations agree.</p>
+      </div>
+      <div id="lab-root" data-testid="lab-root"><p class="loading">Loading lab…</p></div>
+    </section>
+
+    <!-- ========================================================== Automation -->
+    <section data-panel="automation" data-testid="panel-automation" role="tabpanel" hidden>
+      <div class="card" style="margin-bottom:16px">
+        <h2>What is automated here</h2>
+        <p>Part 1.3 explains what I would automate on the real product. This repository automates
+          what can be built without access to it: reproducible test data, a reference model (oracle) of the
+          50 MB rule, the Part 3 log and data checks, and end-to-end tests of this page.</p>
+      </div>
+      <div class="grid">
+        <article class="card" data-testid="auto-factory">
+          <h3>Test-data factory</h3>
+          <p>Valid PNGs of an <strong>exact byte size</strong>, colour-coded by position, packed into DOCX
+            files, with a manifest of sizes, SHA-256 and expected results. Standard library only.</p>
+          <p class="meta"><code>test-data-factory/factory.py</code> · pytest</p>
+        </article>
+        <article class="card" data-testid="auto-oracle">
+          <h3>Reference model of the rule</h3>
+          <p>One rule, two implementations: Python for test data, JavaScript for the lab. Both are checked
+            against <code>cases.json</code> under all eight readings of the requirement.</p>
+          <p class="meta"><code>limit_rule.py</code> · <code>assets/limit-rule.js</code></p>
+        </article>
+        <article class="card" data-testid="auto-tools">
+          <h3>Part 3 helpers</h3>
+          <p><code>log_triage.py</code> finds requests the Item Service never acknowledged.
+            <code>reconcile.py</code> lists uploads that have a PostgreSQL result but no MySQL item.</p>
+          <p class="meta"><code>tools/</code> · pytest</p>
+        </article>
+        <article class="card" data-testid="auto-e2e">
+          <h3>End-to-end tests of this page</h3>
+          <p>Playwright, <code>data-testid</code> selectors only. The AI-review tests are generated from
+            <code>models.json</code>, so adding a tool needs no test changes.</p>
+          <p class="meta"><code>tests/*.spec.ts</code> · desktop and mobile projects</p>
+        </article>
+      </div>
+
+      <h2 class="section-title">Run it</h2>
+      <div class="card">
+<pre><code>npm ci
+python3 -m pytest -q test-data-factory tools
+npx playwright test
+python3 test-data-factory/factory.py build boundary-above
+python3 tools/log_triage.py tools/samples/doc-processing.log
+python3 tools/build_docx.py</code></pre>
+        <p class="note">CI runs the pytest and Playwright suites on every push and pull request (<code>.github/workflows/ci.yml</code>).</p>
+      </div>
+    </section>
+
+    <!-- =========================================================== AI review -->
+    <section data-panel="ai-review" data-testid="panel-ai-review" role="tabpanel" hidden>
+      <div id="ai-root" data-testid="ai-root"><p class="loading">Loading AI review…</p></div>
+    </section>
+  </main>
+</body>
+</html>
