@@ -12,6 +12,14 @@ The answer follows the four parts of the assignment in the same order and number
 
 **In short.** The biggest risk in this feature is content that disappears without anyone noticing: images over the 50 MB limit are dropped silently, and the production bug in Part 3 shows that an upload can look finished while no item was created. Most of my questions, the order of my test cases and my Go/No-Go recommendation come back to that one problem.
 
+**Questions I would ask you about the assignment.** I made an assumption for each and moved on, but I would rather check:
+
+- The log in Part 3 is dated Wednesday 2026-06-10, while the bug report comes in on a Monday. Is the log from one of the reported failures? I assume it is (A7).
+
+- Does "tomorrow's hotfix" in Part 3, Question 5 contain a fix for this bug, or other changes? My recommendation covers both cases.
+
+- The story lists "Chinese, Japanese, and Simplified Chinese". Does the first one mean Traditional Chinese? I test Simplified Chinese and Japanese (A3).
+
 # Assumptions
 
 - **A1. Character counting.** Until the other team decides, I treat "250-character limit" as 250 user-visible characters (Unicode code points, with an emoji counted as one), enforced on both the client and the API. I test that the limit is applied consistently and flag the CJK wording as an open question.
@@ -372,7 +380,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Step 1: item created with OVERVIEW and NOTES text and 0 images, no validation error. A text-only field must stay valid; if it is rejected, that is a bug in how the rule was implemented. Step 2: item created. No field contains image D without any text: image D is either in Procedure body next to the OVERVIEW text or omitted, per the answer to Q1. Never acceptable: spinner finishes with no item in MySQL (the Part 3 symptom).</td>
+<td>Step 1: item created with OVERVIEW and NOTES text and 0 images, no validation error. A text-only field must stay valid; if it is rejected, that is a bug in how the rule was implemented. Step 2: item created. Image D is in Procedure body after the OVERVIEW text, so no field holds an image without text. This is my default until Q1 is answered; if the PM decides such images are dropped, the expected result becomes "item created without image D". Never acceptable: spinner finishes with no item in MySQL (the Part 3 symptom).</td>
 </tr>
 </tbody>
 </table>
@@ -444,7 +452,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Steps 1 and 2: item created, one static image after the ANIM-TEST text, red, frame count 1, no green or blue frame. Step 3: since a lone GIF has no text, the result must be visible to the user: either a clear error message or an item containing the red frame, as agreed in Q1. A completed spinner with no item is a failure.</td>
+<td>Steps 1 and 2: item created, one static image after the ANIM-TEST text, red, frame count 1, no green or blue frame. Step 3: a lone GIF has no text, so by the literal text + image rule I expect a visible message that the file cannot be imported, and no item that holds only an image. This is my default until Q1 is answered; if the PM decides a GIF upload still creates an item, the expected result becomes "an item with the red frame and generated text". A completed spinner with no item is a failure.</td>
 </tr>
 </tbody>
 </table>
@@ -559,7 +567,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Step 1: neither option is visible. Steps 2 and 3: HTTP 403, no processing starts, description unchanged. Step 4: cm_create succeeds and the item is created; cm_update behaves as agreed in Q5 (my expectation: 403, because update is not create). Step 5: no PostgreSQL result row and no MySQL item for cm_none.</td>
+<td>Step 1: neither option is visible. Steps 2 and 3: HTTP 403, no processing starts, description unchanged. Step 4: cm_create succeeds and the item is created. cm_update gets HTTP 403 and no item is created, because update is not create (my default until Q5 is answered). Step 5: no PostgreSQL result row and no MySQL item for cm_none.</td>
 </tr>
 </tbody>
 </table>
@@ -807,7 +815,7 @@ If Item Service does not store the request ID, I match on user and a time window
 
 - The 30% figure is also only an estimate from three users. The WARN count and the orphan query from Q3 give the real number.
 
-**What I would ask DevOps for, for the crashing pod.** I do not run these commands myself; I ask for the outputs and read them.
+**What I would ask DevOps for, for the crashing pod.** I don't know yet why the pod crashes, and I won't guess. Here is how I'd find out. I do not run these commands myself; I ask DevOps for the outputs and read them.
 
 - **Pod description** (kubectl describe pod): Last State, Reason (OOMKilled or Error), exit code (137 usually means killed for memory, 1 means an application error), and the Events list (probe failures, back-off, scheduling).
 
