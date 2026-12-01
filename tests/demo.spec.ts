@@ -65,7 +65,11 @@ test.describe('AI review with demo data', () => {
       'data-diff', String(Math.abs(first.scores[disagree.id] - first.judge.scores[disagree.id])));
   });
 
-  test('with real data and no judge scores, judge mode shows an empty state', async ({ page }) => {
+  test('with no judge scores, judge mode shows an empty state', async ({ page }) => {
+    // The real data may already have judge scores, so serve a copy without them.
+    const real = readRepoJson<any>('ai-usage/models.json');
+    const noJudge = { ...real, models: real.models.map(({ judge, ...m }: any) => m) };
+    await page.route('**/ai-usage/models.json', (route) => route.fulfill({ json: noJudge }));
     await page.goto('/#ai-review?mode=judge');
     await expect(page.getByTestId('judge-empty')).toBeVisible();
   });

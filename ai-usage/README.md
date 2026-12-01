@@ -15,6 +15,7 @@ shared rubric, so the tools can be compared on equal terms.
 | `models.json` | The rubric (10 criteria, 0–2 each), the list of tools, their status, scores and one-line notes, and the optional LLM-judge configuration and scores. The companion page and the tests read it. |
 | `RUN-PROTOCOL.md` | How to run each tool and record the run (model version, date, evidence) so the answers are traceable. |
 | `judge-prompt.md` | Prompt for the LLM-as-a-judge run (blind scoring with the same rubric; returns JSON for `models.json`). |
+| `judge-output.json` | The judge's reply, saved unchanged. `models.json` → `judge.mapping` says which tool each blind label (Answer A, B…) is; each tool's `judge` block is copied from here, and a test checks that it matches. |
 | `<tool>/raw.md` | The tool's answer, copied in full and never edited afterwards, not even whitespace. |
 | `<tool>/review.md` | Your review: verdict, a table of what you changed, improved or removed and why, and a section headed **Reflection**. The first `# ` heading is not shown on the page. |
 

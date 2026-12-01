@@ -69,6 +69,50 @@ test.describe('models.json', () => {
   }
 });
 
+// ------------------------------------------------------- LLM judge (data)
+
+const judgeCfg = (data as any).judge as { output?: string; mapping?: Record<string, string> } | undefined;
+const judged = done.filter((m) => (m as any).judge?.scores);
+
+if (judgeCfg?.output) {
+  test.describe('LLM judge scores', () => {
+    const output = readRepoJson<Record<string, { scores: Record<string, number>; notes: Record<string, string> }>>(judgeCfg.output!);
+
+    test('every judged tool is copied unchanged from the judge output, by its blind label', () => {
+      const mapping = judgeCfg.mapping ?? {};
+      expect(Object.keys(mapping).sort()).toEqual(Object.keys(output).sort());
+      expect(Object.values(mapping).sort()).toEqual(judged.map((m) => m.id).sort());
+      for (const [label, id] of Object.entries(mapping)) {
+        const m = data.models.find((x) => x.id === id) as any;
+        expect(m.judge.label, id).toBe(label);
+        expect(m.judge.scores, id).toEqual(output[label].scores);
+        expect(m.judge.notes, id).toEqual(output[label].notes);
+      }
+    });
+
+    test('the judge scored every criterion 0-2 with a note', () => {
+      for (const m of judged as any[]) {
+        for (const c of data.rubric) {
+          expect([0, 1, 2], `${m.id}.${c.id}`).toContain(m.judge.scores[c.id]);
+          expect(m.judge.notes[c.id]?.length, `${m.id}.${c.id} note`).toBeGreaterThan(0);
+        }
+      }
+    });
+  });
+
+  test('judge view: one row per judged tool with both totals and the agreement', async ({ page }) => {
+    await page.goto('/#ai-review?mode=judge');
+    await expect(page.getByTestId('judge-summary').locator('tbody tr')).toHaveCount(judged.length);
+    for (const m of judged as any[]) {
+      const same = data.rubric.filter((c) => m.scores[c.id] === m.judge.scores[c.id]).length;
+      const row = page.getByTestId(`judge-row-${m.id}`);
+      await expect(row).toContainText(`${sum(m)}/${MAX}`);
+      await expect(row).toContainText(`${data.rubric.reduce((s, c) => s + m.judge.scores[c.id], 0)}/${MAX}`);
+      await expect(page.getByTestId(`judge-agree-${m.id}`)).toHaveText(`${Math.round((same / data.rubric.length) * 100)}%`);
+    }
+  });
+}
+
 // ------------------------------------------------------------- UI: shared
 
 test('the dropdown lists every tool and labels pending ones', async ({ page }) => {

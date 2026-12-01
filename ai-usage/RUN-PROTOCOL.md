@@ -29,8 +29,9 @@ Tool folders: `chatgpt/`, `claude/`, `deepseek/`, `grok/`. Gemini is the judge, 
 1. Make a copy of each raw answer with the tool name removed and label them **Answer A, B, C…** Keep a private
    note of which letter is which tool, so the judge scores blind.
 2. Open a new conversation in the judge model and paste `ai-usage/judge-prompt.md`, followed by the anonymised answers.
-3. The judge returns JSON. For each tool, copy its scores and notes into a `"judge": {"scores": {…}, "notes": {…}}`
-   block in `models.json`.
+3. The judge returns JSON. Save it unchanged as `ai-usage/judge-output.json`, put the letter-to-tool key in
+   `models.json` → `judge.mapping`, and copy each answer's scores and notes into that tool's
+   `"judge": {"label": "Answer A", "scores": {…}, "notes": {…}}` block. A test checks that the copies match the file.
 4. Your own scores stay the official ones. The page shows where the judge agrees with you and where it does not.
    Look at every disagreement: either the judge saw something you missed, or the judge is wrong.
 

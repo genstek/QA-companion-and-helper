@@ -25,7 +25,7 @@ Companion page (GitHub Pages, once enabled): <https://genstek.github.io/QA-compa
 | One offline HTML file with everything inlined | `python3 tools/build_single_html.py` → `dist/qa-companion.html` (also a CI artifact) |
 | Test data for the 50 MB rule (exact-size images, DOCX, manifest) | `test-data-factory/` (see [its README](test-data-factory/README.md)) |
 | Part 3 helpers: log triage, PostgreSQL/MySQL reconcile | `tools/log_triage.py`, `tools/reconcile.py`, samples in `tools/samples/` |
-| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **84 tests** (77 desktop + 7 mobile) |
+| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **87 tests** (80 desktop + 7 mobile) |
 | Python tests (factory, oracle, tools, sync, readiness check, single-file build) | `test-data-factory/test_*.py`, `tools/test_*.py`: **46 tests** |
 | CI | `.github/workflows/ci.yml` |
 
