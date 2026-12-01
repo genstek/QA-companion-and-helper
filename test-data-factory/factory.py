@@ -90,6 +90,20 @@ def make_png(size: int, color: str = "red", seed: int = 0) -> bytes:
     return data
 
 
+def make_image(size: int, kind: str = "valid", color: str = "red", seed: int = 0) -> bytes:
+    """valid: a decodable PNG; truncated: the first `size` bytes of a larger PNG
+    (signature intact, data cut off); empty: zero bytes."""
+    if kind == "valid":
+        return make_png(size, color, seed)
+    if kind == "truncated":
+        return make_png(size * 2, color, seed)[:size]
+    if kind == "empty":
+        if size != 0:
+            raise ValueError("an empty image has size 0")
+        return b""
+    raise ValueError(f"unknown image kind {kind!r}")
+
+
 # ------------------------------------------------------------------------- cases
 
 def split_evenly(total: int, count: int) -> list[int]:
@@ -141,6 +155,37 @@ def case_definitions() -> list[dict]:
             "title": "1 MiB, 53,000,000 bytes, 2 MiB",
             "purpose": "One image alone is larger than the limit.",
             "sizes": [1 * MIB, 53_000_000, 2 * MIB],
+        },
+        {
+            "id": "decimal-below",
+            "title": "Total = 49,999,999 bytes",
+            "purpose": "Decimal boundary, run if unit-discriminator shows decimal MB.",
+            "sizes": split_evenly(L_DEC - 1, 6),
+        },
+        {
+            "id": "decimal-exact",
+            "title": "Total = 50,000,000 bytes",
+            "purpose": "Decimal boundary, run if unit-discriminator shows decimal MB.",
+            "sizes": split_evenly(L_DEC, 6),
+        },
+        {
+            "id": "decimal-above",
+            "title": "Total = 50,000,001 bytes",
+            "purpose": "Decimal boundary, run if unit-discriminator shows decimal MB.",
+            "sizes": split_evenly(L_DEC + 1, 6),
+        },
+        {
+            "id": "html-positions",
+            "title": "Two small images between three text paragraphs",
+            "purpose": "Images keep their original position in an HTML Editor field.",
+            "sizes": [200_000, 200_000],
+        },
+        {
+            "id": "damaged-images",
+            "title": "Valid, truncated, zero-byte and valid image",
+            "purpose": "Damaged images must not break item creation.",
+            "sizes": [1 * MIB, MIB // 2, 0, 1 * MIB],
+            "kinds": ["valid", "truncated", "empty", "valid"],
         },
     ]
 
@@ -210,14 +255,18 @@ def _image_para(n: int) -> str:
     )
 
 
+def describe(label: str, color: str, kind: str, size: int) -> str:
+    if kind == "valid":
+        return f"{label} is a solid {color} square of exactly {size:,} bytes."
+    return f"{label} is a deliberately damaged ({kind}) image file of {size:,} bytes."
+
+
 def build_docx(path: Path, title: str, images: list[tuple[str, bytes, str]]) -> None:
-    """images: (label, png bytes, colour name) in document order."""
+    """images: (label, image bytes, sentence shown before the image) in document order."""
     body = [_para(title)]
     rels = []
-    for n, (label, data, color) in enumerate(images, start=1):
-        body.append(
-            _para(f"Section {n}. {label} is a solid {color} square of exactly {len(data):,} bytes.")
-        )
+    for n, (label, data, sentence) in enumerate(images, start=1):
+        body.append(_para(f"Section {n}. {sentence}"))
         body.append(_image_para(n))
         rels.append(
             f'<Relationship Id="rIdImg{n}" '
@@ -273,17 +322,19 @@ def build_case(case_id: str, out_root: Path = DEFAULT_OUT) -> Path:
     images = []
     manifest_images = []
     cumulative = 0
-    for n, size in enumerate(case["sizes"], start=1):
+    kinds = case.get("kinds", ["valid"] * len(case["sizes"]))
+    for n, (size, kind) in enumerate(zip(case["sizes"], kinds), start=1):
         color = COLOR_NAMES[(n - 1) % len(COLOR_NAMES)]
         label = f"IMG-{n:02d}"
-        data = make_png(size, color, seed=n)
+        data = make_image(size, kind, color, seed=n)
         (out / "images" / f"{label}.png").write_bytes(data)
         cumulative += size
-        images.append((label, data, color))
+        images.append((label, data, describe(label, color, kind, size)))
         manifest_images.append(
             {
                 "label": label,
                 "color": color,
+                "kind": kind,
                 "bytes": size,
                 "cumulative_bytes": cumulative,
                 "sha256": hashlib.sha256(data).hexdigest(),

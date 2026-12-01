@@ -72,7 +72,7 @@ def test_committed_cases_json_is_up_to_date():
 
 
 def test_docx_is_well_formed_and_keeps_image_bytes(tmp_path):
-    images = [(f"IMG-{n:02d}", factory.make_png(2_000 + n, color), color)
+    images = [(f"IMG-{n:02d}", factory.make_png(2_000 + n, color), f"{color} square")
               for n, color in enumerate(["red", "green", "blue"], start=1)]
     path = tmp_path / "t.docx"
     factory.build_docx(path, "Title", images)
@@ -103,3 +103,23 @@ def test_build_case_writes_manifest_matching_the_oracle(tmp_path):
         media = [i for i in zf.infolist() if i.filename.startswith("word/media/")]
         assert sum(i.file_size for i in media) == 52_428_801
         assert sum(i.compress_size for i in media) == 52_428_801
+
+
+def test_damaged_images_case(tmp_path):
+    out = factory.build_case("damaged-images", tmp_path)
+    manifest = json.loads((out / "manifest.json").read_text())
+    kinds = [i["kind"] for i in manifest["images"]]
+    assert kinds == ["valid", "truncated", "empty", "valid"]
+    truncated = (out / "images" / "IMG-02.png").read_bytes()
+    assert truncated[:8] == factory.PNG_SIGNATURE and len(truncated) == 524_288
+    assert (out / "images" / "IMG-03.png").read_bytes() == b""
+    with zipfile.ZipFile(out / "damaged-images.docx") as zf:
+        assert zf.getinfo("word/media/image3.png").file_size == 0
+        assert "deliberately damaged (truncated)" in zf.read("word/document.xml").decode()
+
+
+def test_unknown_image_kind_is_rejected():
+    with pytest.raises(ValueError):
+        factory.make_image(10, "weird")
+    with pytest.raises(ValueError):
+        factory.make_image(10, "empty")

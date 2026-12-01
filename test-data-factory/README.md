@@ -45,6 +45,9 @@ python3 -m pytest -q test-data-factory
 | `order-big-first` | 31,457,280 · 26,214,400 · 1,048,576 | Stop at first overflow vs skip and continue |
 | `order-small-first` | 1,048,576 · 26,214,400 · 31,457,280 | "First" means document order |
 | `single-oversized` | 1,048,576 · 53,000,000 · 2,097,152 | One image larger than the whole limit |
+| `decimal-below` / `-exact` / `-above` | 6 images, total 49,999,999 / 50,000,000 / 50,000,001 | Decimal boundaries; run them if `unit-discriminator` shows decimal MB |
+| `html-positions` | 200,000 · 200,000 | Images keep their position between paragraphs (HTML Editor field) |
+| `damaged-images` | 1,048,576 (valid) · 524,288 (truncated) · 0 (empty) · 1,048,576 (valid) | Damaged images do not break item creation |
 
 The working assumption is binary MB, stop at the first image that does not fit, and the limit
 is inclusive (A1–A3 in `docs/ANSWERS.md`). Every case lists its expected result under all
