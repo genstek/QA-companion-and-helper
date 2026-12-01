@@ -29,6 +29,7 @@ export async function initAiReview() {
         <code>${escapeHtml(data.prompt)}</code> unchanged, and its answer is scored on ${data.rubric.length}
         criteria (${escapeHtml(data.scale)}; maximum ${max}).</p>
       <p class="note">Tools marked <em>not run yet</em> have no output. Nothing is generated, paraphrased or simulated in their place.</p>
+      ${data.scores_note ? `<p class="note" data-testid="ai-scores-note">${escapeHtml(data.scores_note)}</p>` : ''}
     </div>
 
     <div class="seg" role="tablist" aria-label="View" data-testid="ai-modes">
@@ -117,8 +118,10 @@ export function selectFromParams(params) {
   if (wanted && wanted !== selectedId && data.models.some((m) => m.id === wanted)) select(wanted);
   const b = params.get('b');
   if (b && data.models.some((m) => m.id === b)) compareB = b;
-  const m = params.get('mode');
-  if (m && m !== mode && ['single', 'compare', 'judge'].includes(m)) setMode(m);
+  // A link without ?mode= always means the single-tool view.
+  const requested = params.get('mode') || 'single';
+  const m = ['single', 'compare', 'judge'].includes(requested) ? requested : 'single';
+  if (m !== mode) setMode(m);
   else if (mode === 'compare') renderCompare();
 }
 
@@ -153,7 +156,9 @@ function metaLine(model) {
   if (model.run_date) bits.push(`Run: ${escapeHtml(model.run_date)}`);
   if (model.attempt) bits.push(`Attempt: ${escapeHtml(model.attempt)}`);
   if (model.evidence) bits.push(`<a href="${escapeHtml(model.evidence)}" target="_blank" rel="noopener">Evidence (shared chat)</a>`);
-  return bits.join(' · ');
+  if (model.source) bits.push(`Source: ${escapeHtml(model.source)}`);
+  const line = bits.join(' · ');
+  return model.note ? `${line}${line ? '<br>' : ''}<span data-testid="ai-run-note">${escapeHtml(model.note)}</span>` : line;
 }
 
 // ---------------------------------------------------------------- single
@@ -241,7 +246,11 @@ function scorecardHtml(model) {
       <p class="score-note">${escapeHtml(model.notes?.[c.id] ?? '')}</p>
     </li>`;
   }).join('');
-  return `<ul class="scorecard">${items}</ul>
+  const draft = model.scores_status === 'draft'
+    ? '<p class="note draft-flag" data-testid="ai-scores-draft">Draft scores, to be confirmed by the author.</p>' : '';
+  const reviewDraft = model.review_status === 'draft'
+    ? '<p class="note draft-flag" data-testid="ai-review-draft">The review below is a draft, to be confirmed by the author.</p>' : '';
+  return `${draft}${reviewDraft}<ul class="scorecard">${items}</ul>
     <p class="ai-total">Total <strong data-testid="ai-total-value">${total(model.scores)} / ${data.rubric.length * 2}</strong></p>`;
 }
 
@@ -249,6 +258,7 @@ function pendingHtml(model) {
   const name = escapeHtml(model.name);
   return `<div class="pending" data-testid="ai-pending">
     <p><strong>Not run yet.</strong> There is no output from ${name}, so there is nothing to score. Nothing is shown in its place.</p>
+    ${model.note ? `<p class="note" data-testid="ai-pending-note">${escapeHtml(model.note)}</p>` : ''}
     <p>To add it (see <code>ai-usage/RUN-PROTOCOL.md</code>):</p>
     <ol>
       <li>Run <code>${escapeHtml(data.prompt)}</code> unchanged in ${name}, in a new conversation.</li>

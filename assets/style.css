@@ -301,6 +301,7 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ---------------------------------------------------------- AI arena */
 .ai-meta { margin: -8px 0 12px; }
+.draft-flag { background: var(--warn-soft); color: var(--text); padding: 6px 10px; border-radius: 6px; margin: 0 0 10px; }
 .side-by-side { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 16px; }
 .side-by-side .md { border: 0; padding: 0; }
 .compare td.delta { font-variant-numeric: tabular-nums; }
