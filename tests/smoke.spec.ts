@@ -52,3 +52,9 @@ test('the page does not scroll horizontally', async ({ page }) => {
     expect(overflow, `horizontal overflow on #${tab}`).toBeLessThanOrEqual(0);
   }
 });
+
+test('the active tab is scrolled into view in the tab bar', async ({ page }) => {
+  await page.goto('/#ai-review');
+  await expect(page.getByTestId('ai-select')).toBeVisible();
+  await expect(page.getByTestId('tab-ai-review')).toBeInViewport({ ratio: 1 });
+});

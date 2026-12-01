@@ -116,7 +116,16 @@ async function route() {
     panel.hidden = panel.dataset.panel !== tab;
   }
   for (const link of document.querySelectorAll('[data-tab]')) {
-    link.setAttribute('aria-selected', String(link.dataset.tab === tab));
+    const active = link.dataset.tab === tab;
+    link.setAttribute('aria-selected', String(active));
+    // On narrow screens the tab bar scrolls sideways: keep the active tab visible.
+    if (active) {
+      const bar = link.parentElement;
+      const left = link.offsetLeft - bar.offsetLeft;
+      if (left < bar.scrollLeft || left + link.offsetWidth > bar.scrollLeft + bar.clientWidth) {
+        bar.scrollLeft = left - 16;
+      }
+    }
   }
   if (loaders[tab] && !started.has(tab)) started.set(tab, loaders[tab]());
   await started.get(tab);
