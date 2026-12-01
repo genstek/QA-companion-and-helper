@@ -1,14 +1,16 @@
 import { test, expect } from '@playwright/test';
 import { trackErrors } from './helpers';
 
-const TABS = ['overview', 'answers', 'lab', 'automation', 'ai-review'];
+const TABS = ['overview', 'answers', 'tests', 'lab', 'incident', 'automation', 'ai-review'];
 
 // An element that only exists once the tab's lazily loaded content has rendered.
 const LOADED: Record<string, string> = {
   overview: 'panel-overview',
   answers: 'answers-body',
+  tests: 'tc-list',
   lab: 'lab-table',
-  automation: 'auto-e2e',
+  incident: 'sim-failure-rate',
+  automation: 'tools-root',
   'ai-review': 'ai-select',
 };
 
@@ -57,4 +59,21 @@ test('the active tab is scrolled into view in the tab bar', async ({ page }) => 
   await page.goto('/#ai-review');
   await expect(page.getByTestId('ai-select')).toBeVisible();
   await expect(page.getByTestId('tab-ai-review')).toBeInViewport({ ratio: 1 });
+});
+
+test('every tab also opens in demo mode without console errors, with the DEMO banner', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/?demo=1');
+  await expect(page.getByTestId('demo-banner')).toBeVisible();
+  for (const tab of TABS) {
+    await page.getByTestId(`tab-${tab}`).click();
+    await expect(page.getByTestId(LOADED[tab])).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the DEMO banner is hidden with real data', async ({ page }) => {
+  await page.goto('/#ai-review');
+  await expect(page.getByTestId('ai-select')).toBeVisible();
+  await expect(page.getByTestId('demo-banner')).toBeHidden();
 });

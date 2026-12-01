@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
-import { readRepoJson } from './helpers';
+import { readFileSync } from 'node:fs';
+import { readRepoJson, zipEntries } from './helpers';
 
-type Case = { id: string; sizes: number[]; expected: Record<string, boolean[]> };
+type Case = { id: string; sizes: number[]; kinds?: string[]; expected: Record<string, boolean[]> };
 const cases = readRepoJson<{ assumption: string; interpretations: string[]; cases: Case[] }>(
   'test-data-factory/cases.json',
 );
@@ -70,5 +71,66 @@ test.describe('50 MB lab', () => {
     await sizes.fill('10 MB');
     await expect(page.getByTestId('lab-error')).toBeVisible();
     await expect(page.getByTestId('lab-error')).toContainText('"MB" is not a whole number of bytes');
+  });
+});
+
+test.describe('50 MB lab downloads', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/#lab');
+    await expect(page.getByTestId('lab-table')).toBeVisible();
+  });
+
+  test('the DOCX holds every image, uncompressed, with the exact sizes of the dataset', async ({ page }) => {
+    const c = cases.cases.find((x) => x.id === 'boundary-above')!;
+    await page.getByTestId('lab-preset').selectOption(c.id);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('lab-download-docx').click()]);
+    expect(download.suggestedFilename()).toBe(`${c.id}.docx`);
+    const entries = zipEntries(readFileSync((await download.path())!));
+    const media = entries.filter((e) => e.name.startsWith('word/media/'));
+    expect(media.map((e) => e.size)).toEqual(c.sizes);
+    expect(media.every((e) => e.method === 0)).toBe(true);
+    expect(media.reduce((s, e) => s + e.size, 0)).toBe(52_428_801);
+    for (const part of ['[Content_Types].xml', '_rels/.rels', 'word/document.xml', 'word/_rels/document.xml.rels']) {
+      expect(entries.map((e) => e.name)).toContain(part);
+    }
+  });
+
+  test('images zip and manifest match the dataset, including damaged images', async ({ page }) => {
+    const c = cases.cases.find((x) => x.id === 'damaged-images')!;
+    await page.getByTestId('lab-preset').selectOption(c.id);
+    const [zip] = await Promise.all([page.waitForEvent('download'), page.getByTestId('lab-download-zip').click()]);
+    const buf = readFileSync((await zip.path())!);
+    expect(zipEntries(buf).map((e) => e.size)).toEqual(c.sizes);
+
+    const [man] = await Promise.all([page.waitForEvent('download'), page.getByTestId('lab-download-manifest').click()]);
+    const manifest = JSON.parse(readFileSync((await man.path())!, 'utf-8'));
+    expect(manifest.total_bytes).toBe(c.sizes.reduce((a, b) => a + b, 0));
+    expect(manifest.images.map((i: any) => i.kind)).toEqual(c.kinds);
+  });
+
+  test('generated PNGs are valid: signature, chunk CRCs and exact size', async ({ page }) => {
+    const ok = await page.evaluate(async () => {
+      const fx = await import('/assets/fixtures.js');
+      const png = fx.makePng(100_000, 'teal', 3);
+      const sig = [137, 80, 78, 71, 13, 10, 26, 10].every((b, i) => png[i] === b);
+      let pos = 8; let crcOk = true; const types: string[] = [];
+      while (pos < png.length) {
+        const len = (png[pos] << 24 | png[pos + 1] << 16 | png[pos + 2] << 8 | png[pos + 3]) >>> 0;
+        const type = png.slice(pos + 4, pos + 8);
+        const data = png.slice(pos + 8, pos + 8 + len);
+        const crc = (png[pos + 8 + len] << 24 | png[pos + 9 + len] << 16 | png[pos + 10 + len] << 8 | png[pos + 11 + len]) >>> 0;
+        if (fx.crc32(type, data) !== crc) crcOk = false;
+        types.push(String.fromCharCode(...type));
+        pos += 12 + len;
+      }
+      let tooSmall = '';
+      try { fx.makePng(10); } catch (e) { tooSmall = (e as Error).message; }
+      return { size: png.length, sig, crcOk, types, tooSmall };
+    });
+    expect(ok.size).toBe(100_000);
+    expect(ok.sig).toBe(true);
+    expect(ok.crcOk).toBe(true);
+    expect(ok.types).toEqual(['IHDR', 'qaPd', 'IDAT', 'IEND']);
+    expect(ok.tooSmall).toContain('below the minimum PNG size');
   });
 });

@@ -43,10 +43,16 @@ test.describe('models.json', () => {
     expect(existsSync(resolve(ROOT, data.prompt))).toBe(true);
   });
 
+  test('the judge prompt names every rubric criterion', () => {
+    const judgePrompt = readRepoFile('ai-usage/judge-prompt.md');
+    for (const c of data.rubric) expect(judgePrompt, c.id).toContain(`- ${c.id}:`);
+  });
+
   for (const m of pending) {
     test(`pending ${m.id} carries no scores, notes or output`, () => {
       expect(m.scores, 'no scores for a tool that has not been run').toBeUndefined();
       expect(m.notes, 'no notes for a tool that has not been run').toBeUndefined();
+      expect((m as any).judge, 'no judge scores for a tool that has not been run').toBeUndefined();
       expect(existsSync(resolve(ROOT, m.raw)), `${m.raw} must not exist while pending`).toBe(false);
     });
   }
