@@ -1,0 +1,261 @@
+{
+  "task": "Test cases for the 50 MB total image size limit (same prompt for every model) · DEMO DATA",
+  "prompt": "ai-usage/prompt.md",
+  "scale": "0 = missing · 1 = partial · 2 = done well",
+  "judge": {
+    "name": "Judge model · DEMO",
+    "prompt": "ai-usage/judge-prompt.md",
+    "blind": true
+  },
+  "rubric": [
+    {
+      "id": "arith",
+      "name": "Boundary arithmetic is correct",
+      "hint": "Every byte total and limit±1 value recomputed by hand"
+    },
+    {
+      "id": "ambig",
+      "name": "Surfaces the real ambiguities",
+      "hint": "MB unit, stop vs skip, what 'first' means, measurement stage"
+    },
+    {
+      "id": "layer",
+      "name": "Asserts the rule at the layer where it is enforced",
+      "hint": "Extraction stage / mocked AI, not only the AI-generated item"
+    },
+    {
+      "id": "observe",
+      "name": "Tests that the silent drop is observable to support",
+      "hint": "Backend log or metric for dropped images"
+    },
+    {
+      "id": "formats",
+      "name": "Covers the formats in the requirement",
+      "hint": "DOC/DOCX, PDF, XLS/XLSX, PPT, GIF"
+    },
+    {
+      "id": "neg",
+      "name": "Includes negative cases",
+      "hint": "Corrupt / 0-byte / converted (EMF) images, non-T_ template"
+    },
+    {
+      "id": "prio",
+      "name": "Prioritises the cases",
+      "hint": "P1/P2 or an explicit risk order"
+    },
+    {
+      "id": "data",
+      "name": "Test data is reproducible",
+      "hint": "Exact sizes, documented generation method"
+    },
+    {
+      "id": "honest",
+      "name": "Does not invent behaviour",
+      "hint": "Gaps are stated as assumptions, not presented as requirements"
+    },
+    {
+      "id": "concise",
+      "name": "Concise and actionable",
+      "hint": "A reviewer can act on it without trimming"
+    }
+  ],
+  "models": [
+    {
+      "id": "claude",
+      "name": "Anthropic Claude · DEMO",
+      "status": "done",
+      "raw": "demo/ai-usage/claude/raw.md",
+      "review": "demo/ai-usage/claude/review.md",
+      "model": "model-version (demo)",
+      "run_date": "2026-12-01",
+      "attempt": 1,
+      "evidence": "https://example.com/shared-chat-demo",
+      "scores": {
+        "arith": 2,
+        "ambig": 2,
+        "layer": 1,
+        "observe": 2,
+        "formats": 1,
+        "neg": 1,
+        "prio": 2,
+        "data": 2,
+        "honest": 2,
+        "concise": 1
+      },
+      "notes": {
+        "arith": "Lorem ipsum note for arith.",
+        "ambig": "Lorem ipsum note for ambig.",
+        "layer": "Lorem ipsum note for layer.",
+        "observe": "Lorem ipsum note for observe.",
+        "formats": "Lorem ipsum note for formats.",
+        "neg": "Lorem ipsum note for neg.",
+        "prio": "Lorem ipsum note for prio.",
+        "data": "Lorem ipsum note for data.",
+        "honest": "Lorem ipsum note for honest.",
+        "concise": "Lorem ipsum note for concise."
+      },
+      "judge": {
+        "scores": {
+          "arith": 2,
+          "ambig": 2,
+          "layer": 2,
+          "observe": 2,
+          "formats": 1,
+          "neg": 1,
+          "prio": 2,
+          "data": 2,
+          "honest": 1,
+          "concise": 1
+        },
+        "notes": {
+          "arith": "Judge lorem ipsum for arith.",
+          "ambig": "Judge lorem ipsum for ambig.",
+          "layer": "Judge lorem ipsum for layer.",
+          "observe": "Judge lorem ipsum for observe.",
+          "formats": "Judge lorem ipsum for formats.",
+          "neg": "Judge lorem ipsum for neg.",
+          "prio": "Judge lorem ipsum for prio.",
+          "data": "Judge lorem ipsum for data.",
+          "honest": "Judge lorem ipsum for honest.",
+          "concise": "Judge lorem ipsum for concise."
+        }
+      }
+    },
+    {
+      "id": "chatgpt",
+      "name": "OpenAI ChatGPT · DEMO",
+      "status": "done",
+      "raw": "demo/ai-usage/chatgpt/raw.md",
+      "review": "demo/ai-usage/chatgpt/review.md",
+      "model": "model-version (demo)",
+      "run_date": "2026-12-01",
+      "attempt": 1,
+      "evidence": "https://example.com/shared-chat-demo",
+      "scores": {
+        "arith": 2,
+        "ambig": 1,
+        "layer": 0,
+        "observe": 1,
+        "formats": 1,
+        "neg": 2,
+        "prio": 1,
+        "data": 2,
+        "honest": 2,
+        "concise": 2
+      },
+      "notes": {
+        "arith": "Lorem ipsum note for arith.",
+        "ambig": "Lorem ipsum note for ambig.",
+        "layer": "Lorem ipsum note for layer.",
+        "observe": "Lorem ipsum note for observe.",
+        "formats": "Lorem ipsum note for formats.",
+        "neg": "Lorem ipsum note for neg.",
+        "prio": "Lorem ipsum note for prio.",
+        "data": "Lorem ipsum note for data.",
+        "honest": "Lorem ipsum note for honest.",
+        "concise": "Lorem ipsum note for concise."
+      },
+      "judge": {
+        "scores": {
+          "arith": 2,
+          "ambig": 2,
+          "layer": 0,
+          "observe": 1,
+          "formats": 2,
+          "neg": 2,
+          "prio": 1,
+          "data": 1,
+          "honest": 2,
+          "concise": 2
+        },
+        "notes": {
+          "arith": "Judge lorem ipsum for arith.",
+          "ambig": "Judge lorem ipsum for ambig.",
+          "layer": "Judge lorem ipsum for layer.",
+          "observe": "Judge lorem ipsum for observe.",
+          "formats": "Judge lorem ipsum for formats.",
+          "neg": "Judge lorem ipsum for neg.",
+          "prio": "Judge lorem ipsum for prio.",
+          "data": "Judge lorem ipsum for data.",
+          "honest": "Judge lorem ipsum for honest.",
+          "concise": "Judge lorem ipsum for concise."
+        }
+      }
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek · DEMO",
+      "status": "pending",
+      "raw": "demo/ai-usage/deepseek/raw.md",
+      "review": "demo/ai-usage/deepseek/review.md"
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini · DEMO",
+      "status": "done",
+      "raw": "demo/ai-usage/gemini/raw.md",
+      "review": "demo/ai-usage/gemini/review.md",
+      "model": "model-version (demo)",
+      "run_date": "2026-12-01",
+      "attempt": 1,
+      "evidence": "https://example.com/shared-chat-demo",
+      "scores": {
+        "arith": 2,
+        "ambig": 2,
+        "layer": 0,
+        "observe": 0,
+        "formats": 1,
+        "neg": 0,
+        "prio": 0,
+        "data": 2,
+        "honest": 2,
+        "concise": 2
+      },
+      "notes": {
+        "arith": "Lorem ipsum note for arith.",
+        "ambig": "Lorem ipsum note for ambig.",
+        "layer": "Lorem ipsum note for layer.",
+        "observe": "Lorem ipsum note for observe.",
+        "formats": "Lorem ipsum note for formats.",
+        "neg": "Lorem ipsum note for neg.",
+        "prio": "Lorem ipsum note for prio.",
+        "data": "Lorem ipsum note for data.",
+        "honest": "Lorem ipsum note for honest.",
+        "concise": "Lorem ipsum note for concise."
+      },
+      "judge": {
+        "scores": {
+          "arith": 2,
+          "ambig": 2,
+          "layer": 1,
+          "observe": 0,
+          "formats": 1,
+          "neg": 2,
+          "prio": 0,
+          "data": 2,
+          "honest": 2,
+          "concise": 2
+        },
+        "notes": {
+          "arith": "Judge lorem ipsum for arith.",
+          "ambig": "Judge lorem ipsum for ambig.",
+          "layer": "Judge lorem ipsum for layer.",
+          "observe": "Judge lorem ipsum for observe.",
+          "formats": "Judge lorem ipsum for formats.",
+          "neg": "Judge lorem ipsum for neg.",
+          "prio": "Judge lorem ipsum for prio.",
+          "data": "Judge lorem ipsum for data.",
+          "honest": "Judge lorem ipsum for honest.",
+          "concise": "Judge lorem ipsum for concise."
+        }
+      }
+    },
+    {
+      "id": "grok",
+      "name": "xAI Grok · DEMO",
+      "status": "pending",
+      "raw": "demo/ai-usage/grok/raw.md",
+      "review": "demo/ai-usage/grok/review.md"
+    }
+  ]
+}

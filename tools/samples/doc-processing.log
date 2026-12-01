@@ -1,0 +1,6 @@
+2026-06-10 09:14:02 INFO [doc-processing] Received upload request id=a1b2c3
+2026-06-10 09:14:03 INFO [doc-processing] Extracted 14 images, total size 38.2 MB
+2026-06-10 09:14:07 INFO [doc-processing] OpenAI response received, processing fields
+2026-06-10 09:14:08 INFO [doc-processing] Writing result to PostgreSQL — status: ok
+2026-06-10 09:14:08 INFO [doc-processing] Sending completion event to Item Service
+2026-06-10 09:14:38 WARN [doc-processing] No acknowledgement received from Item Service after 30s — request id=a1b2c3

@@ -1,0 +1,17 @@
+{
+  "source": "Part 3 of the assignment: log sample, pod table, ~30% failure rate. The simulator is a model, not the real system.",
+  "defaults": {
+    "hours": 72, "uploadsPerMinute": 2, "replicas": 2, "faultyPods": 1,
+    "mtbfHours": 5, "failWhileReadyPct": 60, "processingSeconds": 3,
+    "endpointLagSeconds": 5, "retry": false, "seed": 42
+  },
+  "presets": [
+    { "id": "production", "name": "Production, as reported", "note": "2 replicas, 1 faulty. About 14 restarts in 3 days, roughly 30% of uploads lost.", "params": {} },
+    { "id": "qa", "name": "QA environment", "note": "1 healthy replica: the bug cannot be reproduced.", "params": { "replicas": 1, "faultyPods": 0 } },
+    { "id": "crash-only", "name": "Crashes only, healthy while ready", "note": "Same crashes, but the pod works while it is Ready: losses stay tiny. 30% needs a pod that fails while marked Ready.", "params": { "failWhileReadyPct": 0 } },
+    { "id": "fix-retry", "name": "Fix: retry to another pod", "note": "Document Processing retries the completion event once, idempotently, on another pod.", "params": { "retry": true } }
+  ],
+  "observed": { "failureRatePct": 30, "restarts": 14, "days": 3, "ackTimeoutSeconds": 30 },
+  "sampleLog": "tools/samples/doc-processing.log",
+  "sampleCsv": { "pg": "tools/samples/pg_results.example.csv", "mysql": "tools/samples/mysql_items.example.csv" }
+}

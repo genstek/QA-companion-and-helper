@@ -1,0 +1,25 @@
+{
+  "task": "Test cases for the 50 MB total image size limit (same prompt for every model)",
+  "prompt": "ai-usage/prompt.md",
+  "scale": "0 = missing · 1 = partial · 2 = done well",
+  "judge": {"name": "Google Gemini (LLM-as-a-judge)", "prompt": "ai-usage/judge-prompt.md", "blind": true},
+  "rubric": [
+    {"id": "arith", "name": "Boundary arithmetic is correct", "hint": "Every byte total and limit±1 value recomputed by hand"},
+    {"id": "ambig", "name": "Surfaces the real ambiguities", "hint": "MB unit, stop vs skip, what 'first' means, measurement stage"},
+    {"id": "layer", "name": "Asserts the rule at the layer where it is enforced", "hint": "Extraction stage / mocked AI, not only the AI-generated item"},
+    {"id": "observe", "name": "Tests that the silent drop is observable to support", "hint": "Backend log or metric for dropped images"},
+    {"id": "formats", "name": "Covers the formats in the requirement", "hint": "DOC/DOCX, PDF, XLS/XLSX, PPT, GIF"},
+    {"id": "neg", "name": "Includes negative cases", "hint": "Corrupt / 0-byte / converted (EMF) images, non-T_ template"},
+    {"id": "prio", "name": "Prioritises the cases", "hint": "P1/P2 or an explicit risk order"},
+    {"id": "data", "name": "Test data is reproducible", "hint": "Exact sizes, documented generation method"},
+    {"id": "honest", "name": "Does not invent behaviour", "hint": "Gaps are stated as assumptions, not presented as requirements"},
+    {"id": "concise", "name": "Concise and actionable", "hint": "A reviewer can act on it without trimming"}
+  ],
+  "models": [
+    {"id": "claude", "name": "Anthropic Claude", "status": "pending", "raw": "ai-usage/claude/raw.md", "review": "ai-usage/claude/review.md"},
+    {"id": "chatgpt", "name": "OpenAI ChatGPT", "status": "pending", "raw": "ai-usage/chatgpt/raw.md", "review": "ai-usage/chatgpt/review.md"},
+    {"id": "deepseek", "name": "DeepSeek", "status": "pending", "raw": "ai-usage/deepseek/raw.md", "review": "ai-usage/deepseek/review.md"},
+    {"id": "gemini", "name": "Google Gemini", "status": "pending", "raw": "ai-usage/gemini/raw.md", "review": "ai-usage/gemini/review.md"},
+    {"id": "grok", "name": "xAI Grok", "status": "pending", "raw": "ai-usage/grok/raw.md", "review": "ai-usage/grok/review.md"}
+  ]
+}
