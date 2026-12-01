@@ -39,7 +39,9 @@ python3 -m pytest -q test-data-factory
 | Case | Sizes (bytes, document order) | What it shows |
 |---|---|---|
 | `tc05-over` | 4 × 12,000,000 · 5,000,000 · 1,000,000 | TC-05 `tc05_over`: image 5 crosses the limit, image 6 follows it |
-| `tc05-49-9` / `tc05-exact50` / `tc05-50-1` | 49,900,000 / 50,000,000 / 50,100,000 in total | TC-05 boundary files (decimal MB, assumption A2) |
+| `tc05-below` / `tc05-exact` / `tc05-above` | 20,000,000 + 29,999,999 / 30,000,000 / 30,000,001 | TC-05 byte boundaries (decimal MB, assumption A2) |
+| `tc05-single` | 50,000,001 | TC-05: one image larger than the limit on its own |
+| `tc05-doc` | 25,000,000 · 25,000,000 | TC-05 `tc05_docA` / `tc05_docB`: the limit is per document |
 | `boundary-below` | 6 images, total 52,428,799 | All images processed |
 | `boundary-exact` | 6 images, total 52,428,800 | Whether the limit is inclusive |
 | `boundary-above` | 6 images, total 52,428,801 | Last image dropped silently |

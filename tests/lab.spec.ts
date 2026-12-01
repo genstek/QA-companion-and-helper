@@ -55,13 +55,16 @@ test.describe('50 MB lab', () => {
   });
 
   test('the TC-05 boundary files give the results the document expects', async ({ page }) => {
-    const expectations: Record<string, number> = { 'tc05-49-9': 5, 'tc05-exact50': 5, 'tc05-50-1': 5 };
+    const expectations: Record<string, string> = {
+      'tc05-below': '2 of 2', 'tc05-exact': '2 of 2', 'tc05-above': '1 of 2', 'tc05-single': '0 of 1', 'tc05-doc': '2 of 2',
+    };
     for (const [id, kept] of Object.entries(expectations)) {
       await page.getByTestId('lab-preset').selectOption(id);
-      await expect(page.getByTestId('lab-summary')).toContainText(`${kept} of`);
+      await expect(page.getByTestId('lab-summary')).toContainText(`${kept} images processed`);
     }
+    await page.getByTestId('lab-preset').selectOption('tc05-above');
     await page.getByTestId('lab-unit-binary').check();
-    await expect(page.getByTestId('lab-summary')).toContainText('6 of 6 images processed'); // tc05_50_1 keeps all 6 in MiB
+    await expect(page.getByTestId('lab-summary')).toContainText('2 of 2 images processed'); // MiB keeps both
   });
 
   test('flags datasets on which the readings disagree', async ({ page }) => {
