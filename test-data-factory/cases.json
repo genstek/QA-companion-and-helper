@@ -4,7 +4,7 @@
     "binary": 52428800,
     "decimal": 50000000
   },
-  "assumption": "binary-stop-incl",
+  "assumption": "decimal-stop-incl",
   "interpretations": [
     "binary-stop-incl",
     "binary-stop-excl",
@@ -16,6 +16,297 @@
     "decimal-skip-excl"
   ],
   "cases": [
+    {
+      "id": "tc05-over",
+      "title": "TC-05 tc05_over: 4 x 12.0 MB, 5.0 MB, 1.0 MB",
+      "purpose": "Image 5 crosses 50 MB; image 6 (smaller) follows it. Expected: images 1-4 kept.",
+      "sizes": [
+        12000000,
+        12000000,
+        12000000,
+        12000000,
+        5000000,
+        1000000
+      ],
+      "total": 54000000,
+      "expected": {
+        "binary-stop-incl": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "binary-stop-excl": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "binary-skip-incl": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "binary-skip-excl": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "decimal-stop-incl": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "decimal-stop-excl": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "decimal-skip-incl": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "decimal-skip-excl": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "id": "tc05-below",
+      "title": "TC-05 tc05_below: 20,000,000 + 29,999,999 = 49,999,999 bytes",
+      "purpose": "One byte below the limit. Expected: both images kept.",
+      "sizes": [
+        20000000,
+        29999999
+      ],
+      "total": 49999999,
+      "expected": {
+        "binary-stop-incl": [
+          true,
+          true
+        ],
+        "binary-stop-excl": [
+          true,
+          true
+        ],
+        "binary-skip-incl": [
+          true,
+          true
+        ],
+        "binary-skip-excl": [
+          true,
+          true
+        ],
+        "decimal-stop-incl": [
+          true,
+          true
+        ],
+        "decimal-stop-excl": [
+          true,
+          true
+        ],
+        "decimal-skip-incl": [
+          true,
+          true
+        ],
+        "decimal-skip-excl": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "tc05-exact",
+      "title": "TC-05 tc05_exact: 20,000,000 + 30,000,000 = 50,000,000 bytes",
+      "purpose": "Exactly at the limit. Expected: both images kept.",
+      "sizes": [
+        20000000,
+        30000000
+      ],
+      "total": 50000000,
+      "expected": {
+        "binary-stop-incl": [
+          true,
+          true
+        ],
+        "binary-stop-excl": [
+          true,
+          true
+        ],
+        "binary-skip-incl": [
+          true,
+          true
+        ],
+        "binary-skip-excl": [
+          true,
+          true
+        ],
+        "decimal-stop-incl": [
+          true,
+          true
+        ],
+        "decimal-stop-excl": [
+          true,
+          false
+        ],
+        "decimal-skip-incl": [
+          true,
+          true
+        ],
+        "decimal-skip-excl": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "tc05-above",
+      "title": "TC-05 tc05_above: 20,000,000 + 30,000,001 = 50,000,001 bytes",
+      "purpose": "One byte above the limit. Expected: image 2 dropped; if kept, the code counts in MiB.",
+      "sizes": [
+        20000000,
+        30000001
+      ],
+      "total": 50000001,
+      "expected": {
+        "binary-stop-incl": [
+          true,
+          true
+        ],
+        "binary-stop-excl": [
+          true,
+          true
+        ],
+        "binary-skip-incl": [
+          true,
+          true
+        ],
+        "binary-skip-excl": [
+          true,
+          true
+        ],
+        "decimal-stop-incl": [
+          true,
+          false
+        ],
+        "decimal-stop-excl": [
+          true,
+          false
+        ],
+        "decimal-skip-incl": [
+          true,
+          false
+        ],
+        "decimal-skip-excl": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "tc05-single",
+      "title": "TC-05 tc05_single: one image of 50,000,001 bytes",
+      "purpose": "One image larger than the limit on its own. Expected: item created, no image.",
+      "sizes": [
+        50000001
+      ],
+      "total": 50000001,
+      "expected": {
+        "binary-stop-incl": [
+          true
+        ],
+        "binary-stop-excl": [
+          true
+        ],
+        "binary-skip-incl": [
+          true
+        ],
+        "binary-skip-excl": [
+          true
+        ],
+        "decimal-stop-incl": [
+          false
+        ],
+        "decimal-stop-excl": [
+          false
+        ],
+        "decimal-skip-incl": [
+          false
+        ],
+        "decimal-skip-excl": [
+          false
+        ]
+      }
+    },
+    {
+      "id": "tc05-doc",
+      "title": "TC-05 tc05_docA / tc05_docB: 2 x 25,000,000 bytes each",
+      "purpose": "Build twice and upload as two documents in one session. Expected: each keeps both images.",
+      "sizes": [
+        25000000,
+        25000000
+      ],
+      "total": 50000000,
+      "expected": {
+        "binary-stop-incl": [
+          true,
+          true
+        ],
+        "binary-stop-excl": [
+          true,
+          true
+        ],
+        "binary-skip-incl": [
+          true,
+          true
+        ],
+        "binary-skip-excl": [
+          true,
+          true
+        ],
+        "decimal-stop-incl": [
+          true,
+          true
+        ],
+        "decimal-stop-excl": [
+          true,
+          false
+        ],
+        "decimal-skip-incl": [
+          true,
+          true
+        ],
+        "decimal-skip-excl": [
+          true,
+          false
+        ]
+      }
+    },
     {
       "id": "boundary-below",
       "title": "Total = limit - 1 byte",

@@ -59,7 +59,7 @@ export async function initLab() {
           <label><input type="radio" name="lab-policy" value="skip" data-testid="lab-policy-skip"> skip it and continue</label>
         </fieldset>
         <label><input type="checkbox" data-testid="lab-inclusive"> A total of exactly the limit is allowed</label>
-        <p class="note">Defaults are the working assumptions A1–A3.</p>
+        <p class="note">Defaults are working assumption A2: decimal MB, stop at the first image that does not fit, limit inclusive.</p>
       </div>
       <div class="card">
         <p class="lab-summary" data-testid="lab-summary"></p>
@@ -102,7 +102,7 @@ export async function initLab() {
   root.querySelector('[data-testid="lab-download-zip"]').addEventListener('click', () => download('zip'));
   root.querySelector('[data-testid="lab-download-manifest"]').addEventListener('click', () => download('manifest'));
 
-  applyPreset('boundary-above');
+  applyPreset('tc05-over');
 }
 
 async function download(kind) {

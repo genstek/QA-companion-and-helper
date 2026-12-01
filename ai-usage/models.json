@@ -1,5 +1,5 @@
 {
-  "task": "Test cases for the 50 MB total image size limit (same prompt for every model)",
+  "task": "Test cases for the 50 MB total image limit and the silent drop of images (same prompt for every tool)",
   "prompt": "ai-usage/prompt.md",
   "scale": "0 = missing · 1 = partial · 2 = done well",
   "judge": {"name": "Google Gemini (LLM-as-a-judge)", "prompt": "ai-usage/judge-prompt.md", "blind": true},

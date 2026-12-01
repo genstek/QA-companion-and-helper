@@ -16,8 +16,10 @@ result of a boundary test:
 * inclusive - True      : a total exactly equal to the limit is allowed
               False     : the total must stay strictly below the limit
 
-The documented working assumption (A1-A3 in docs/ANSWERS.md) is
-binary + stop + inclusive. The same logic is implemented in
+The documented working assumption (A2 in the submission document) is
+decimal + stop + inclusive: 50 MB = 50,000,000 bytes, the first image that
+would cross the limit and every image after it are dropped, and a total of
+exactly 50,000,000 bytes is processed. The same logic is implemented in
 assets/limit-rule.js for the companion page; tests check both against
 test-data-factory/cases.json.
 """
@@ -28,7 +30,7 @@ from itertools import product
 
 LIMITS = {"binary": 50 * 1024 * 1024, "decimal": 50 * 1000 * 1000}
 POLICIES = ("stop", "skip")
-ASSUMPTION = {"unit": "binary", "policy": "stop", "inclusive": True}
+ASSUMPTION = {"unit": "decimal", "policy": "stop", "inclusive": True}
 
 
 def interpretation_key(unit: str, policy: str, inclusive: bool) -> str:

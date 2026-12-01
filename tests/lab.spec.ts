@@ -42,14 +42,29 @@ test.describe('50 MB lab', () => {
     });
   }
 
-  test('defaults to the documented assumption and the boundary-above dataset', async ({ page }) => {
-    await expect(page.getByTestId('lab-preset')).toHaveValue('boundary-above');
-    await expect(page.getByTestId('lab-unit-binary')).toBeChecked();
+  test('defaults to assumption A2 and the TC-05 tc05_over dataset', async ({ page }) => {
+    await expect(page.getByTestId('lab-preset')).toHaveValue('tc05-over');
+    await expect(page.getByTestId('lab-unit-decimal')).toBeChecked();
     await expect(page.getByTestId('lab-policy-stop')).toBeChecked();
     await expect(page.getByTestId('lab-inclusive')).toBeChecked();
+    for (const n of [1, 2, 3, 4]) await expect(page.getByTestId(`lab-row-${n}`)).toHaveAttribute('data-status', 'processed');
+    await expect(page.getByTestId('lab-row-5')).toHaveAttribute('data-status', 'dropped');
     await expect(page.getByTestId('lab-row-6')).toHaveAttribute('data-status', 'dropped');
-    await expect(page.getByTestId('lab-summary')).toContainText('5 of 6 images processed');
-    await expect(page.getByTestId('lab-summary')).toContainText('52,428,801');
+    await expect(page.getByTestId('lab-summary')).toContainText('4 of 6 images processed');
+    await expect(page.getByTestId('lab-summary')).toContainText('54,000,000');
+  });
+
+  test('the TC-05 boundary files give the results the document expects', async ({ page }) => {
+    const expectations: Record<string, string> = {
+      'tc05-below': '2 of 2', 'tc05-exact': '2 of 2', 'tc05-above': '1 of 2', 'tc05-single': '0 of 1', 'tc05-doc': '2 of 2',
+    };
+    for (const [id, kept] of Object.entries(expectations)) {
+      await page.getByTestId('lab-preset').selectOption(id);
+      await expect(page.getByTestId('lab-summary')).toContainText(`${kept} images processed`);
+    }
+    await page.getByTestId('lab-preset').selectOption('tc05-above');
+    await page.getByTestId('lab-unit-binary').check();
+    await expect(page.getByTestId('lab-summary')).toContainText('2 of 2 images processed'); // MiB keeps both
   });
 
   test('flags datasets on which the readings disagree', async ({ page }) => {

@@ -1,17 +1,16 @@
 {
-  "source": "docs/ANSWERS.md, Part 3, Question 5.",
+  "source": "docs/QA_Home_Assignment_Gennady_Glukhov.docx, Part 3, Question 5.",
   "conditions": [
-    { "id": "cause", "text": "The crash cause of the Item Service pod is identified (logs --previous, describe pod).", "required": true },
-    { "id": "staging", "text": "The fix is verified in staging with 2 replicas, production-like memory limits and a pod kill during processing.", "required": true },
-    { "id": "regression", "text": "The item-creation regression suite passes.", "required": true },
-    { "id": "unrelated", "text": "The hotfix does not touch the Item Service or the upload flow (if it is unrelated to this bug).", "required": false },
-    { "id": "mitigation", "text": "Mitigation is in place: crashing pod replaced or healthy replicas scaled up, restarts monitored.", "required": false },
-    { "id": "recovery", "text": "Lost uploads are listed (reconcile query) and a recovery or user-notification plan exists.", "required": false }
+    { "id": "cause", "text": "The hotfix fixes the cause of the crash, based on the exit reason and not a guess.", "required": true },
+    { "id": "staging", "text": "It passes in Staging: a 14-image, about 38 MB document, 10 uploads with one item-service pod killed in the middle, 0 uploads ending in \"success shown, no item\".", "required": true },
+    { "id": "rollback", "text": "It has a rollback plan.", "required": true },
+    { "id": "monitoring", "text": "24 hours of monitoring follow: restart count, \"No acknowledgement\" WARN count and the orphan query all at 0.", "required": true },
+    { "id": "mitigation", "text": "Right now: the crashing pod is removed or replaced (or a replica added), with an alert on the restart count and the WARN line.", "required": false },
+    { "id": "support", "text": "Support tells CMs to check that the item exists after upload.", "required": false },
+    { "id": "recovery", "text": "Dev prepares the list of affected uploads from the orphan query for recovery.", "required": false }
   ],
   "fields": [
-    { "id": "started", "label": "Problem started", "placeholder": "e.g. 2026-06-07" },
-    { "id": "lost", "label": "Lost uploads so far", "placeholder": "e.g. 412" },
-    { "id": "owner", "label": "Root-cause owner", "placeholder": "e.g. Item Service lead" },
-    { "id": "next", "label": "Next update", "placeholder": "e.g. tomorrow 09:00" }
+    { "id": "lost", "label": "Lost uploads (orphan query)", "placeholder": "e.g. 412" },
+    { "id": "next", "label": "Next update", "placeholder": "tomorrow at 09:00 (Israel time)" }
   ]
 }

@@ -15,9 +15,9 @@ test('the single HTML file opens from disk and every tab works without a server'
   const errors = trackErrors(page);
   const url = pathToFileURL(OUT).href;
   await page.goto(`${url}#answers`);
-  await expect(page.getByTestId('answers-body').getByRole('heading', { level: 1, name: 'Part 4 — AI Tool Usage' })).toBeVisible();
+  await expect(page.getByTestId('answers-body').getByRole('heading', { level: 1, name: 'Part 4. AI Tool Usage' })).toBeVisible();
   await page.goto(`${url}#tests`);
-  await expect(page.getByTestId('tc-card-TC-01')).toBeVisible();
+  await expect(page.getByTestId('tc-card-TC-12')).toBeVisible();
   await page.goto(`${url}#incident`);
   await expect(page.getByTestId('triage-row-a1b2c3')).toBeVisible();
   await page.goto(`${url}#ai-review`);

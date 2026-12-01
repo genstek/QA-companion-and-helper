@@ -112,8 +112,45 @@ def split_evenly(total: int, count: int) -> list[int]:
 
 
 def case_definitions() -> list[dict]:
-    """Boundary datasets. Sizes are bytes, in document order."""
+    """Boundary datasets. Sizes are bytes, in document order.
+    The tc05-* cases are the files of TC-05 in the submission document."""
     return [
+        {
+            "id": "tc05-over",
+            "title": "TC-05 tc05_over: 4 x 12.0 MB, 5.0 MB, 1.0 MB",
+            "purpose": "Image 5 crosses 50 MB; image 6 (smaller) follows it. Expected: images 1-4 kept.",
+            "sizes": [12_000_000] * 4 + [5_000_000, 1_000_000],
+        },
+        {
+            "id": "tc05-below",
+            "title": "TC-05 tc05_below: 20,000,000 + 29,999,999 = 49,999,999 bytes",
+            "purpose": "One byte below the limit. Expected: both images kept.",
+            "sizes": [20_000_000, 29_999_999],
+        },
+        {
+            "id": "tc05-exact",
+            "title": "TC-05 tc05_exact: 20,000,000 + 30,000,000 = 50,000,000 bytes",
+            "purpose": "Exactly at the limit. Expected: both images kept.",
+            "sizes": [20_000_000, 30_000_000],
+        },
+        {
+            "id": "tc05-above",
+            "title": "TC-05 tc05_above: 20,000,000 + 30,000,001 = 50,000,001 bytes",
+            "purpose": "One byte above the limit. Expected: image 2 dropped; if kept, the code counts in MiB.",
+            "sizes": [20_000_000, 30_000_001],
+        },
+        {
+            "id": "tc05-single",
+            "title": "TC-05 tc05_single: one image of 50,000,001 bytes",
+            "purpose": "One image larger than the limit on its own. Expected: item created, no image.",
+            "sizes": [50_000_001],
+        },
+        {
+            "id": "tc05-doc",
+            "title": "TC-05 tc05_docA / tc05_docB: 2 x 25,000,000 bytes each",
+            "purpose": "Build twice and upload as two documents in one session. Expected: each keeps both images.",
+            "sizes": [25_000_000, 25_000_000],
+        },
         {
             "id": "boundary-below",
             "title": "Total = limit - 1 byte",

@@ -292,27 +292,35 @@ function runReconcile() {
 function renderGoNoGo() {
   const form = root.querySelector('[data-testid="gng-form"]');
   const checked = new Set([...form.querySelectorAll('[data-cond]:checked')].map((el) => el.dataset.cond));
-  const field = (id) => form.querySelector(`[data-field="${id}"]`).value.trim() || `[${gng.fields.find((f) => f.id === id).label.toLowerCase()}]`;
+  const field = (id) => {
+    const f = gng.fields.find((x) => x.id === id);
+    return form.querySelector(`[data-field="${id}"]`).value.trim() || `[${f.label.toLowerCase()}]`;
+  };
   const required = gng.conditions.filter((c) => c.required);
+  const optional = gng.conditions.filter((c) => !c.required);
   const go = required.every((c) => checked.has(c.id));
   const verdict = root.querySelector('[data-testid="gng-verdict"]');
   verdict.textContent = go ? 'GO' : 'NO-GO';
   verdict.className = `badge ${go ? 'badge-ok' : 'badge-bad'}`;
 
-  const met = gng.conditions.filter((c) => checked.has(c.id)).map((c) => `  [x] ${c.text}`);
-  const open = gng.conditions.filter((c) => !checked.has(c.id)).map((c) => `  [ ] ${c.text}`);
+  const box = (c) => `  [${checked.has(c.id) ? 'x' : ' '}] ${c.text}`;
   root.querySelector('[data-testid="gng-message"]').textContent = [
-    'Subject: Go/No-Go input — intermittent item creation failure (Production)',
+    "Subject: Go/No-Go input for tomorrow's hotfix | Bug: item not created after upload (Production)",
     '',
-    `Status: confirmed in Production since ${field('started')}. About 30% of uploads finish without an error but create no item; ${field('lost')} uploads affected so far.`,
-    'Known: Document Processing saves its result; the Item Service does not acknowledge within 30 s; one of two Item Service pods is in CrashLoopBackOff.',
+    'Status: Confirmed in Production, partly explained, not fixed yet.',
+    'What we know: Document Processing finishes OK and saves the result to PostgreSQL. The completion event to Item Service gets no acknowledgement within 30 s, so the item is never created in MySQL, while the UI shows success. One of the two item-service pods (pq3ws) is in CrashLoopBackOff, with 14 restarts in 3 days.',
+    `Impact: About 30% of uploads according to users; ${field('lost')} lost uploads according to the PostgreSQL vs MySQL comparison. The AI results are still in PostgreSQL, so the affected items can likely be recovered.`,
+    'Still unknown: why the pod crashes, and why the crashing pod still receives events.',
     '',
-    `Recommendation: ${go ? 'GO for the hotfix.' : 'NO-GO for presenting the hotfix as the fix for this bug.'}`,
+    go
+      ? 'Recommendation: GO. All four conditions are met:'
+      : 'Recommendation: NO-GO for this bug until all four conditions are met:',
+    ...required.map(box),
     '',
-    'Conditions:',
-    ...met,
-    ...open,
+    'Right now, without a release:',
+    ...optional.map(box),
     '',
-    `Root-cause owner: ${field('owner')}. Next update: ${field('next')}.`,
+    `Next update: ${field('next')}, or earlier if the crash cause is found.`,
+    'Gennady, QA',
   ].join('\n');
 }

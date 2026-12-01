@@ -18,9 +18,10 @@ test.describe('traceability.json', () => {
     for (const r of trace.risks) for (const q of r.questions) expect(qIds.has(q), `${r.id} -> ${q}`).toBe(true);
   });
 
-  test('every test case has a matching heading in ANSWERS.md, and vice versa', () => {
+  test('every test case has a matching title in ANSWERS.md, and vice versa', () => {
     const answers = readRepoFile('docs/ANSWERS.md');
-    const headings = [...answers.matchAll(/^### (TC-\d+) · (.+)$/gm)].map((m) => ({ id: m[1], title: m[2] }));
+    const unescape = (s: string) => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    const headings = [...answers.matchAll(/<strong>(TC-\d+) ([^<]+)<\/strong>/g)].map((m) => ({ id: m[1], title: unescape(m[2]) }));
     expect(headings.map((h) => h.id)).toEqual(trace.testCases.map((t) => t.id));
     for (const t of trace.testCases) {
       expect(headings.find((h) => h.id === t.id)!.title, t.id).toBe(t.title);
@@ -52,7 +53,7 @@ test.describe('Test-case explorer', () => {
 
     await page.getByTestId('tc-search').fill('GIF');
     await expect(cards).toHaveCount(1);
-    await expect(page.getByTestId('tc-card-TC-11')).toBeVisible();
+    await expect(page.getByTestId('tc-card-TC-08')).toBeVisible();
 
     await page.getByTestId('tc-search').fill('no such case');
     await expect(page.getByTestId('tc-none')).toBeVisible();
@@ -68,9 +69,9 @@ test.describe('Test-case explorer', () => {
   });
 
   test('a card opens the test case in the full answers', async ({ page }) => {
-    await page.getByTestId('tc-open-TC-13').click();
-    await expect(page).toHaveURL(/#answers\?tc=TC-13$/);
-    const heading = page.getByTestId('answers-body').getByRole('heading', { level: 3, name: /^TC-13 ·/ });
-    await expect(heading).toBeInViewport();
+    await page.getByTestId('tc-open-TC-12').click();
+    await expect(page).toHaveURL(/#answers\?tc=TC-12$/);
+    const title = page.getByTestId('answers-body').locator('th', { hasText: /^TC-12 / });
+    await expect(title).toBeInViewport();
   });
 });

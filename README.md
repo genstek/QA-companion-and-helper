@@ -10,8 +10,9 @@ Companion page (GitHub Pages, once enabled): <https://genstek.github.io/QA-compa
 
 | What | Where |
 |---|---|
-| Written answers, Parts 1–4 (source of truth) | `docs/ANSWERS.md`, rendered in the **Full answers** tab |
-| Official submission (Word) | `docs/QA_Home_Assignment_Gennady_Glukhov.docx`, built by `tools/build_docx.py` |
+| **Official submission (Word), the source of truth** | `docs/QA_Home_Assignment_Gennady_Glukhov.docx`: edited in Word, sent as is |
+| Answers as Markdown for the page and tests (generated) | `docs/ANSWERS.md`, from the .docx by `tools/sync_answers.py`; shown in the **Full answers** tab |
+| Pre-submission check: placeholders, invisible characters, properties | `tools/check_submission.py` |
 | Companion page | `index.html`, `assets/app.js` (tabs, hash routing, demo mode), `assets/style.css` |
 | Part 2 test-case explorer: filters, risk × test traceability with gaps | **Part 2 · Test cases** tab: `assets/explorer.js`, data in `data/traceability.json` |
 | 50 MB lab: which images survive under each reading of the rule; byte-exact DOCX/PNG downloads | **50 MB lab** tab: `assets/lab.js`, `assets/limit-rule.js`, `assets/fixtures.js` |
@@ -24,8 +25,8 @@ Companion page (GitHub Pages, once enabled): <https://genstek.github.io/QA-compa
 | One offline HTML file with everything inlined | `python3 tools/build_single_html.py` → `dist/qa-companion.html` (also a CI artifact) |
 | Test data for the 50 MB rule (exact-size images, DOCX, manifest) | `test-data-factory/` (see [its README](test-data-factory/README.md)) |
 | Part 3 helpers: log triage, PostgreSQL/MySQL reconcile | `tools/log_triage.py`, `tools/reconcile.py`, samples in `tools/samples/` |
-| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **76 tests** (69 desktop + 7 mobile) |
-| Python tests (factory, oracle, tools, docx and single-file builds) | `test-data-factory/test_*.py`, `tools/test_*.py`: **51 tests** |
+| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **84 tests** (77 desktop + 7 mobile) |
+| Python tests (factory, oracle, tools, sync, readiness check, single-file build) | `test-data-factory/test_*.py`, `tools/test_*.py`: **46 tests** |
 | CI | `.github/workflows/ci.yml` |
 
 The page uses plain HTML and ES modules: no framework, no build step, and its only dependency
@@ -56,33 +57,30 @@ npx playwright test
 If Playwright cannot download Chromium, point it at an installed browser:
 `CHROME_PATH=/path/to/chrome npx playwright test`.
 
-## Build the Word document
+## The Word document
+
+`docs/QA_Home_Assignment_Gennady_Glukhov.docx` is the submission. Edit it in Word, then:
 
 ```bash
-python3 tools/build_docx.py          # add --pdf for a LibreOffice PDF in docs/_build/
+python3 tools/sync_answers.py        # regenerate docs/ANSWERS.md for the page (needs pandoc 3.1.3)
 ```
-
-The script assembles a copy of `docs/ANSWERS.md`, filling the Part 4 scorecard and Appendix A
-from `ai-usage/models.json`, and then runs:
 
 ```bash
-cd docs
-pandoc _build/ANSWERS.assembled.md --columns=40 --lua-filter=br.lua --reference-doc=reference.docx \
-  -o QA_Home_Assignment_Gennady_Glukhov.docx
-zip -d QA_Home_Assignment_Gennady_Glukhov.docx '*/' || true
+python3 tools/check_submission.py    # lists placeholders and invisible characters; exit 1 if not ready
 ```
 
-It also lists any remaining `TODO (author)` notes.
+CI fails if `ANSWERS.md` is out of date and prints the readiness report on every run.
 
 ## Before submitting
 
-Part 4 needs real input that only the author can provide:
-
-1. Run `ai-usage/prompt.md` unchanged in Gemini, ChatGPT and Grok, and save each answer as
-   `ai-usage/<tool>/raw.md`.
-2. Write `ai-usage/<tool>/review.md` and add the scores to `ai-usage/models.json`.
-3. Replace the `TODO (author)` notes in `docs/ANSWERS.md` sections 4.2–4.5.
-4. Rebuild the .docx and check it (`python3 tools/build_docx.py --pdf`).
+1. Run `ai-usage/prompt.md` (the prompt quoted in Part 4.1) unchanged in each tool, following
+   `ai-usage/RUN-PROTOCOL.md`, and save the answers as `ai-usage/<tool>/raw.md`.
+2. In the Word document, Part 4: paste the raw response of the main tool, keep only the changes that
+   really happened, rewrite the reflection and 4.2 in your own words, and remove every `[DRAFT]`,
+   `[CHECK]`, `[FILL IN]` and `[PASTE]` marker.
+3. Remove the invisible direction marks around the Hebrew test strings (TC-02, TC-09), or the
+   250-character test data is two characters off per copy.
+4. `python3 tools/check_submission.py` reports 0 blockers; then `python3 tools/sync_answers.py`.
 
 ## Publish the page
 
