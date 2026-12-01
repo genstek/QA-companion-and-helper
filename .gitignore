@@ -1,0 +1,10 @@
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+__pycache__/
+.pytest_cache/
+*.pyc
+test-data-factory/out/
+docs/_build/
+.DS_Store
