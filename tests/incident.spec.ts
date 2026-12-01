@@ -78,7 +78,8 @@ test.describe('Incident lab', () => {
     await expect(page.getByTestId('gng-verdict')).toHaveText('GO');
 
     await page.getByTestId('gng-field-lost').fill('412');
-    await expect(page.getByTestId('gng-message')).toContainText('412 uploads affected');
-    await expect(page.getByTestId('gng-message')).toContainText('Recommendation: GO');
+    await expect(page.getByTestId('gng-message')).toContainText('412 lost uploads');
+    await expect(page.getByTestId('gng-message')).toContainText('Recommendation: GO.');
+    await expect(page.getByTestId('gng-message')).toContainText('Gennady, QA');
   });
 });

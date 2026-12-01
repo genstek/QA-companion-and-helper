@@ -42,14 +42,26 @@ test.describe('50 MB lab', () => {
     });
   }
 
-  test('defaults to the documented assumption and the boundary-above dataset', async ({ page }) => {
-    await expect(page.getByTestId('lab-preset')).toHaveValue('boundary-above');
-    await expect(page.getByTestId('lab-unit-binary')).toBeChecked();
+  test('defaults to assumption A2 and the TC-05 tc05_over dataset', async ({ page }) => {
+    await expect(page.getByTestId('lab-preset')).toHaveValue('tc05-over');
+    await expect(page.getByTestId('lab-unit-decimal')).toBeChecked();
     await expect(page.getByTestId('lab-policy-stop')).toBeChecked();
     await expect(page.getByTestId('lab-inclusive')).toBeChecked();
+    for (const n of [1, 2, 3, 4]) await expect(page.getByTestId(`lab-row-${n}`)).toHaveAttribute('data-status', 'processed');
+    await expect(page.getByTestId('lab-row-5')).toHaveAttribute('data-status', 'dropped');
     await expect(page.getByTestId('lab-row-6')).toHaveAttribute('data-status', 'dropped');
-    await expect(page.getByTestId('lab-summary')).toContainText('5 of 6 images processed');
-    await expect(page.getByTestId('lab-summary')).toContainText('52,428,801');
+    await expect(page.getByTestId('lab-summary')).toContainText('4 of 6 images processed');
+    await expect(page.getByTestId('lab-summary')).toContainText('54,000,000');
+  });
+
+  test('the TC-05 boundary files give the results the document expects', async ({ page }) => {
+    const expectations: Record<string, number> = { 'tc05-49-9': 5, 'tc05-exact50': 5, 'tc05-50-1': 5 };
+    for (const [id, kept] of Object.entries(expectations)) {
+      await page.getByTestId('lab-preset').selectOption(id);
+      await expect(page.getByTestId('lab-summary')).toContainText(`${kept} of`);
+    }
+    await page.getByTestId('lab-unit-binary').check();
+    await expect(page.getByTestId('lab-summary')).toContainText('6 of 6 images processed'); // tc05_50_1 keeps all 6 in MiB
   });
 
   test('flags datasets on which the readings disagree', async ({ page }) => {
