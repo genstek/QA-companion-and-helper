@@ -1,6 +1,6 @@
 # Review of the DeepSeek answer
 
-> **Draft review, prepared with Claude from the raw answer.** The author confirms or rewrites it before it counts as their review.
+> Drafted with Claude from the raw answer, then checked against the answer and confirmed by the author.
 
 ## How the answer came back
 
