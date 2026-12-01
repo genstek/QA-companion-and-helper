@@ -1,19 +1,15 @@
-You are a senior QA engineer. Help me write test cases for one requirement of a feature.
-
-Feature context (from the user story):
-- Product: a web-based knowledge management platform. A Content Manager uploads a source document (DOC, DOCX, PDF, XLS, XLSX, PPT or GIF), and an AI layer (OpenAI GPT) fills in the fields of a customized template (internal subtype starting with "T_") to create a knowledge item.
-- New in this release: the AI also extracts the images from the document. In HTML Editor fields, images are embedded at their original position in the text. In Upload fields, the AI matches each image to a field by the field's name and description. A field must contain text and at least one image; an image-only field is not allowed.
-- Inline images in Excel files are not extracted. Floating images in .XLS files appear below the text. For GIF, only the first frame is used.
-
-Requirement under test (verbatim):
-"Total image size limit is 50 MB per document. If the total exceeds this, the system processes only the first images up to the limit. Additional images are silently ignored — no error is shown to the user."
-
-Please provide:
-1. The ambiguities in this requirement that change the expected results, written as questions for the Product Manager. For each one, state the assumption you will use until it is answered.
-2. Test cases. For each test case: ID, title, priority, preconditions, test data (exact image sizes in bytes and their order in the document), numbered steps, and specific, verifiable expected results.
-3. How to create the test data so that anyone can reproduce it.
-
-Rules:
-- Show the arithmetic for every boundary value, in bytes.
-- Do not invent behaviour that the requirement does not define; label it as an assumption.
-- "The system works correctly" is not an acceptable expected result.
+You are an experienced QA engineer. Write test cases for ONE scenario of a feature in a web knowledge-management platform.
+Feature context (copied from the user story):
+- Content Managers upload a source document (DOC, DOCX, PDF, XLS, XLSX, PPT, or GIF). An AI layer (OpenAI GPT) reads it and fills the fields of a customized template (internal subtype starts with "T_").
+- The AI extracts all images and places them: in HTML Editor fields at their original position in the text; in Upload fields by matching the field name and description.
+- "A field must contain both text and at least one image - an image-only field is not allowed."
+- "Total image size limit is 50 MB per document. If the total exceeds this, the system processes only the first images up to the limit. Additional images are silently ignored - no error is shown to the user."
+- Architecture: Document Processing service (Python) writes results to PostgreSQL; Item Service (Java monolith) creates the item in MySQL.
+Scenario to cover: the 50 MB total image size limit and the silent drop of images.
+Requirements for your answer:
+1. First list the ambiguities in the requirement that affect the expected results (for example, what "first images" means), and state the assumption you use for each.
+2. Then write 6-8 test cases. Each must have: ID, title, priority, preconditions (user, permission, template), exact test data (number of images, size of each image in MB, their order in the document), numbered steps, and a specific, checkable expected result. Never write "works correctly" or "as expected".
+3. Include boundary values just below, at and above 50 MB, the case where the image that crosses the limit is followed by a smaller image, and the case where dropping images leaves a field with text only.
+4. Include at least one check at the database level (PostgreSQL and/or MySQL), and say what you would look for.
+5. Do not invent behavior that the story does not state. If something is undefined, mark it as an open question instead of an expected result.
+Format: a numbered list of test cases, then a short list of open questions for the Product Manager.

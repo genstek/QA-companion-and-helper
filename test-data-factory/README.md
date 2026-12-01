@@ -38,6 +38,8 @@ python3 -m pytest -q test-data-factory
 
 | Case | Sizes (bytes, document order) | What it shows |
 |---|---|---|
+| `tc05-over` | 4 × 12,000,000 · 5,000,000 · 1,000,000 | TC-05 `tc05_over`: image 5 crosses the limit, image 6 follows it |
+| `tc05-49-9` / `tc05-exact50` / `tc05-50-1` | 49,900,000 / 50,000,000 / 50,100,000 in total | TC-05 boundary files (decimal MB, assumption A2) |
 | `boundary-below` | 6 images, total 52,428,799 | All images processed |
 | `boundary-exact` | 6 images, total 52,428,800 | Whether the limit is inclusive |
 | `boundary-above` | 6 images, total 52,428,801 | Last image dropped silently |
@@ -49,6 +51,6 @@ python3 -m pytest -q test-data-factory
 | `html-positions` | 200,000 · 200,000 | Images keep their position between paragraphs (HTML Editor field) |
 | `damaged-images` | 1,048,576 (valid) · 524,288 (truncated) · 0 (empty) · 1,048,576 (valid) | Damaged images do not break item creation |
 
-The working assumption is binary MB, stop at the first image that does not fit, and the limit
-is inclusive (A1–A3 in `docs/ANSWERS.md`). Every case lists its expected result under all
+The working assumption is decimal MB (50 MB = 50,000,000 bytes), stop at the first image that does
+not fit, and the limit is inclusive (A2 in the submission document). Every case lists its expected result under all
 eight interpretations, so a single run tells you which interpretation the system implements.

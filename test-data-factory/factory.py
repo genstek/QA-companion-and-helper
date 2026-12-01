@@ -112,8 +112,33 @@ def split_evenly(total: int, count: int) -> list[int]:
 
 
 def case_definitions() -> list[dict]:
-    """Boundary datasets. Sizes are bytes, in document order."""
+    """Boundary datasets. Sizes are bytes, in document order.
+    The tc05-* cases are the files of TC-05 in the submission document."""
     return [
+        {
+            "id": "tc05-over",
+            "title": "TC-05 tc05_over: 4 x 12.0 MB, 5.0 MB, 1.0 MB",
+            "purpose": "Image 5 crosses 50 MB; image 6 (smaller) follows it. Expected: images 1-4 kept.",
+            "sizes": [12_000_000] * 4 + [5_000_000, 1_000_000],
+        },
+        {
+            "id": "tc05-49-9",
+            "title": "TC-05 tc05_49_9: 4 x 10.0 MB + 9.9 MB = 49.9 MB",
+            "purpose": "Just below the limit. Expected: all 5 images kept.",
+            "sizes": [10_000_000] * 4 + [9_900_000],
+        },
+        {
+            "id": "tc05-exact50",
+            "title": "TC-05 tc05_exact50: 5 x 10.0 MB = 50.0 MB",
+            "purpose": "Exactly at the limit. Expected: all 5 images kept.",
+            "sizes": [10_000_000] * 5,
+        },
+        {
+            "id": "tc05-50-1",
+            "title": "TC-05 tc05_50_1: 5 x 10.0 MB + 0.1 MB = 50.1 MB",
+            "purpose": "Just above the limit. Expected: the 0.1 MB image is dropped; if it is kept, the code counts in MiB.",
+            "sizes": [10_000_000] * 5 + [100_000],
+        },
         {
             "id": "boundary-below",
             "title": "Total = limit - 1 byte",

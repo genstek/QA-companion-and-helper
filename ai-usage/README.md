@@ -54,7 +54,7 @@ Then check and rebuild:
 
 ```bash
 npx playwright test tests/ai-review.spec.ts   # tests are generated from models.json
-python3 tools/build_docx.py                   # Appendix A and the scorecard come from models.json
+python3 tools/check_submission.py             # Part 4 placeholders left in the Word document?
 ```
 
 The maximum score is `rubric.length × 2`; it is computed, never hard-coded.
