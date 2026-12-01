@@ -8,3 +8,4 @@ __pycache__/
 test-data-factory/out/
 docs/_build/
 .DS_Store
+dist/

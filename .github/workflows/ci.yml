@@ -37,6 +37,16 @@ jobs:
       - name: Playwright tests (companion page)
         run: npx playwright test
 
+      - name: Build the single-file page
+        run: python tools/build_single_html.py
+
+      - name: Upload the single-file page
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-companion-html
+          path: dist/qa-companion.html
+          retention-days: 30
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
