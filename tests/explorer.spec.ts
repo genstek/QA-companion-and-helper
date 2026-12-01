@@ -21,7 +21,7 @@ test.describe('traceability.json', () => {
   test('every test case has a matching title in ANSWERS.md, and vice versa', () => {
     const answers = readRepoFile('docs/ANSWERS.md');
     const unescape = (s: string) => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-    const headings = [...answers.matchAll(/<strong>(TC-\d+) ([^<]+)<\/strong>/g)].map((m) => ({ id: m[1], title: unescape(m[2]) }));
+    const headings = [...answers.matchAll(/<strong>(TC-\d+)\.? ([^<]+)<\/strong>/g)].map((m) => ({ id: m[1], title: unescape(m[2]) }));
     expect(headings.map((h) => h.id)).toEqual(trace.testCases.map((t) => t.id));
     for (const t of trace.testCases) {
       expect(headings.find((h) => h.id === t.id)!.title, t.id).toBe(t.title);
@@ -71,7 +71,7 @@ test.describe('Test-case explorer', () => {
   test('a card opens the test case in the full answers', async ({ page }) => {
     await page.getByTestId('tc-open-TC-12').click();
     await expect(page).toHaveURL(/#answers\?tc=TC-12$/);
-    const title = page.getByTestId('answers-body').locator('th', { hasText: /^TC-12 / });
+    const title = page.getByTestId('answers-body').locator('th', { hasText: /^TC-12[. ]/ });
     await expect(title).toBeInViewport();
   });
 });

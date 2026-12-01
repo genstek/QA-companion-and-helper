@@ -31,8 +31,8 @@ test.describe('Full answers tab', () => {
 
   test('test cases render as tables with their titles', async ({ page }) => {
     const body = page.getByTestId('answers-body');
-    await expect(body.locator('th', { hasText: /^TC-01 / })).toBeVisible();
-    await expect(body.locator('th', { hasText: /^TC-12 / })).toBeVisible();
+    await expect(body.locator('th', { hasText: /^TC-01[. ]/ })).toBeVisible();
+    await expect(body.locator('th', { hasText: /^TC-12[. ]/ })).toBeVisible();
   });
 });
 
