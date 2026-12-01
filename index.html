@@ -19,12 +19,21 @@
       <nav class="tabs" role="tablist" aria-label="Sections" data-testid="tabs">
         <a href="#overview" role="tab" data-tab="overview" data-testid="tab-overview">Overview</a>
         <a href="#answers" role="tab" data-tab="answers" data-testid="tab-answers">Full answers</a>
+        <a href="#tests" role="tab" data-tab="tests" data-testid="tab-tests">Part 2 · Test cases</a>
         <a href="#lab" role="tab" data-tab="lab" data-testid="tab-lab">50 MB lab</a>
+        <a href="#incident" role="tab" data-tab="incident" data-testid="tab-incident">Part 3 · Incident lab</a>
         <a href="#automation" role="tab" data-tab="automation" data-testid="tab-automation">Automation</a>
         <a href="#ai-review" role="tab" data-tab="ai-review" data-testid="tab-ai-review">Part 4 · AI review</a>
       </nav>
     </div>
   </header>
+
+  <div class="demo-banner" data-testid="demo-banner" role="status" hidden>
+    <div class="wrap">
+      <strong>DEMO DATA.</strong> Placeholder text (lorem ipsum) to preview the layout. Nothing here is a real AI
+      answer, review or score. <a data-testid="demo-exit" href="./">Show real data</a>
+    </div>
+  </div>
 
   <main class="wrap">
     <!-- ============================================================ Overview -->
@@ -61,11 +70,19 @@
           <h2>Part 4 · AI tool usage</h2>
           <p class="meta">10% of the score</p>
           <ul>
-            <li><strong>Same prompt, same rubric, every tool</strong>: Gemini, ChatGPT and Grok.</li>
+            <li><strong>Same prompt, same rubric, every tool</strong>: Claude, ChatGPT, DeepSeek, Gemini and Grok.</li>
             <li>Tools that have not been run are shown as <em>not run yet</em>. No output is simulated.</li>
             <li><a href="#ai-review">Open the comparison</a>.</li>
           </ul>
         </article>
+      </div>
+
+      <h2 class="section-title">Try it</h2>
+      <div class="grid">
+        <a class="card card-link" href="#tests" data-testid="go-tests"><h3>Test-case explorer</h3><p>Filter the 14 cases by priority, risk and automation; see which risks have no test.</p></a>
+        <a class="card card-link" href="#lab" data-testid="go-lab"><h3>50 MB lab</h3><p>Which images survive under each reading of the rule. Download byte-exact test documents.</p></a>
+        <a class="card card-link" href="#incident" data-testid="go-incident"><h3>Incident lab</h3><p>Simulate the production bug: two Item Service pods, one crashing. Triage logs, reconcile databases, decide Go/No-Go.</p></a>
+        <a class="card card-link" href="#ai-review" data-testid="go-ai"><h3>AI comparison</h3><p>Same prompt, same rubric, five tools. Compare answers side by side and check the LLM judge against human scores.</p></a>
       </div>
 
       <h2 class="section-title">Working assumptions</h2>
@@ -90,6 +107,11 @@
       <div id="answers-root" data-testid="answers-root"><p class="loading">Loading answers…</p></div>
     </section>
 
+    <!-- ========================================================== Test cases -->
+    <section data-panel="tests" data-testid="panel-tests" role="tabpanel" hidden>
+      <div id="tests-root" data-testid="tests-root"><p class="loading">Loading test cases…</p></div>
+    </section>
+
     <!-- ================================================================= Lab -->
     <section data-panel="lab" data-testid="panel-lab" role="tabpanel" hidden>
       <div class="card" style="margin-bottom:16px">
@@ -102,6 +124,11 @@
           The automated tests check that both implementations agree.</p>
       </div>
       <div id="lab-root" data-testid="lab-root"><p class="loading">Loading lab…</p></div>
+    </section>
+
+    <!-- ============================================================ Incident -->
+    <section data-panel="incident" data-testid="panel-incident" role="tabpanel" hidden>
+      <div id="incident-root" data-testid="incident-root"><p class="loading">Loading incident lab…</p></div>
     </section>
 
     <!-- ========================================================== Automation -->
@@ -139,6 +166,9 @@
         </article>
       </div>
 
+      <h2 class="section-title">Which tool for which test</h2>
+      <div id="tools-root" data-testid="tools-root"><p class="loading">Loading…</p></div>
+
       <h2 class="section-title">Run it</h2>
       <div class="card">
 <pre><code>npm ci
@@ -146,7 +176,8 @@ python3 -m pytest -q test-data-factory tools
 npx playwright test
 python3 test-data-factory/factory.py build boundary-above
 python3 tools/log_triage.py tools/samples/doc-processing.log
-python3 tools/build_docx.py</code></pre>
+python3 tools/build_docx.py
+python3 tools/build_single_html.py   # one offline HTML file in dist/</code></pre>
         <p class="note">CI runs the pytest and Playwright suites on every push and pull request (<code>.github/workflows/ci.yml</code>).</p>
       </div>
     </section>
