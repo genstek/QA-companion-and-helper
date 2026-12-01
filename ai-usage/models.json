@@ -3,6 +3,7 @@
   "prompt": "ai-usage/prompt.md",
   "scale": "0 = missing · 1 = partial · 2 = done well",
   "judge": {"name": "Google Gemini (LLM-as-a-judge)", "prompt": "ai-usage/judge-prompt.md", "blind": true},
+  "scores_note": "Draft scores proposed with Claude against the rubric; the author confirms them. Claude also wrote one of the answers, so its own score deserves extra scrutiny; the Gemini judge exists for that reason.",
   "rubric": [
     {"id": "arith", "name": "Boundary arithmetic is correct", "hint": "Every byte total and limit±1 value recomputed by hand"},
     {"id": "ambig", "name": "Surfaces the real ambiguities", "hint": "MB unit, stop vs skip, what 'first' means, measurement stage"},
@@ -16,10 +17,124 @@
     {"id": "concise", "name": "Concise and actionable", "hint": "A reviewer can act on it without trimming"}
   ],
   "models": [
-    {"id": "claude", "name": "Anthropic Claude", "status": "pending", "raw": "ai-usage/claude/raw.md", "review": "ai-usage/claude/review.md"},
-    {"id": "chatgpt", "name": "OpenAI ChatGPT", "status": "pending", "raw": "ai-usage/chatgpt/raw.md", "review": "ai-usage/chatgpt/review.md"},
-    {"id": "deepseek", "name": "DeepSeek", "status": "pending", "raw": "ai-usage/deepseek/raw.md", "review": "ai-usage/deepseek/review.md"},
-    {"id": "gemini", "name": "Google Gemini", "status": "pending", "raw": "ai-usage/gemini/raw.md", "review": "ai-usage/gemini/review.md"},
-    {"id": "grok", "name": "xAI Grok", "status": "pending", "raw": "ai-usage/grok/raw.md", "review": "ai-usage/grok/review.md"}
+    {
+      "id": "chatgpt",
+      "name": "OpenAI ChatGPT",
+      "status": "done",
+      "model": "GPT-6.2 (as shown in the tool)",
+      "run_date": "2026-12-01",
+      "attempt": 1,
+      "source": "Part_4_AI_Tool_Usage_GPT_GPTPrompt.docx, section 12",
+      "note": "The prompt was sent with one extra line in Russian asking the tool to describe how it would do the task. ChatGPT still returned the full test suite shown here.",
+      "raw": "ai-usage/chatgpt/raw.md",
+      "review": "ai-usage/chatgpt/review.md",
+      "review_status": "draft",
+      "scores_status": "draft",
+      "scores": {
+        "arith": 2,
+        "ambig": 2,
+        "layer": 1,
+        "observe": 0,
+        "formats": 0,
+        "neg": 1,
+        "prio": 2,
+        "data": 1,
+        "honest": 2,
+        "concise": 0
+      },
+      "notes": {
+        "arith": "Byte-exact boundaries (49,999,999 / 50,000,000 / 50,000,001); every total checks out.",
+        "ambig": "Nine ambiguities, including measurement stage, shared budget across fields and budget per document.",
+        "layer": "UI, reload and database are checked, but the database check is generic (\"if stored separately\").",
+        "observe": "Logging appears only as an open question (Q05); no case checks a log or metric.",
+        "formats": "DOCX only.",
+        "neg": "Single oversized image and text-only field; no corrupt, 0-byte or converted images.",
+        "prio": "Critical/High per case (six of eight Critical).",
+        "data": "Exact sizes and a size-verification step; no method for building the files.",
+        "honest": "No invented error message; the crossing case is shown under both readings.",
+        "concise": "About 2,400 words with repeated expected-result lines."
+      }
+    },
+    {
+      "id": "claude",
+      "name": "Anthropic Claude",
+      "status": "done",
+      "run_date": "2026-12-01",
+      "attempt": 2,
+      "source": "Task_4_Claude_GPT_prompt.docx, section 2",
+      "note": "Second run. The first run answered with a plan instead of test cases, because an extra instruction was sent with the prompt.",
+      "raw": "ai-usage/claude/raw.md",
+      "review": "ai-usage/claude/review.md",
+      "review_status": "author",
+      "scores_status": "draft",
+      "scores": {
+        "arith": 1,
+        "ambig": 2,
+        "layer": 2,
+        "observe": 0,
+        "formats": 0,
+        "neg": 1,
+        "prio": 2,
+        "data": 1,
+        "honest": 2,
+        "concise": 1
+      },
+      "notes": {
+        "arith": "Totals correct, but boundaries are 49.9 / 50.0 / 50.1 MB under a binary-MB assumption, not 1 byte apart.",
+        "ambig": "Eight ambiguities plus open questions on duplicates and GIF sources.",
+        "layer": "TC-07 compares image records in PostgreSQL with image references in the MySQL item and checks for broken <img> tags.",
+        "observe": "Whether a dropped image is logged is only an open question (OQ-7).",
+        "formats": "DOCX only.",
+        "neg": "Upload field after the limit, order dependence and text-only field; no oversized single image or damaged files.",
+        "prio": "P1/P2 per case.",
+        "data": "Exact MB values and a size check before the test; no method for building the files.",
+        "honest": "Unclear outcomes are open questions; no invented behaviour.",
+        "concise": "About 2,300 words, but in consistent tables."
+      }
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "status": "pending",
+      "raw": "ai-usage/deepseek/raw.md",
+      "review": "ai-usage/deepseek/review.md",
+      "note": "The supplied DeepSeek file does not contain a DeepSeek answer: its \"ChatGPT response\" does not match the real ChatGPT run. DeepSeek has to be run again with the prompt alone."
+    },
+    {
+      "id": "grok",
+      "name": "xAI Grok",
+      "status": "done",
+      "run_date": "2026-12-01",
+      "attempt": 1,
+      "source": "Task_4_Grok_GPTPrompt.docx, raw response section",
+      "raw": "ai-usage/grok/raw.md",
+      "review": "ai-usage/grok/review.md",
+      "review_status": "author",
+      "scores_status": "draft",
+      "scores": {
+        "arith": 1,
+        "ambig": 1,
+        "layer": 1,
+        "observe": 0,
+        "formats": 0,
+        "neg": 1,
+        "prio": 2,
+        "data": 0,
+        "honest": 2,
+        "concise": 2
+      },
+      "notes": {
+        "arith": "Totals correct, but boundaries are 49.9 / 50.0 / 50.1 MB, not 1 byte apart.",
+        "ambig": "Five ambiguities; misses the measurement stage, the inclusive limit and the shared budget.",
+        "layer": "Concrete database check (status ok, exactly one item, labels present or absent), no reload check.",
+        "observe": "Server-side logging only as an open question.",
+        "formats": "No format named.",
+        "neg": "Single oversized image and text-only field, both left as open questions.",
+        "prio": "High/Critical per case.",
+        "data": "Sizes in MB only, no bytes and no way to build the files (labelled images, though).",
+        "honest": "Does not invent an error message; undefined cases are open questions.",
+        "concise": "About 700 words, easy to act on."
+      }
+    }
   ]
 }
