@@ -18,7 +18,7 @@ shared rubric, so the tools can be compared on equal terms.
 | `<tool>/raw.md` | The tool's answer, copied in full and never edited afterwards, not even whitespace. |
 | `<tool>/review.md` | Your review: verdict, a table of what you changed, improved or removed and why, and a section headed **Reflection**. The first `# ` heading is not shown on the page. |
 
-Tools: `chatgpt/`, `claude/`, `grok/` (run and reviewed) and `deepseek/` (to be re-run). Gemini is the judge.
+Tools: `chatgpt/`, `claude/`, `deepseek/` and `grok/`. Gemini is the judge, not a tool under test.
 
 Optional fields per tool: `model` (exact model and version), `run_date`, `attempt`, `evidence` (share link), and
 `judge` (`{"scores": {…}, "notes": {…}}` from the LLM-judge run). The page shows them when present.

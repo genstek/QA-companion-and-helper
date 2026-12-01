@@ -875,7 +875,7 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 
 **Scenario chosen:** the 50 MB total image limit with silent drop (my TC-05). I picked it because it has the most hidden ambiguity, so it shows whether the AI reads the requirement critically or only repeats it.
 
-I sent this prompt, unchanged, to ChatGPT, Claude and Grok, each in a new chat. Below is Grok's answer in full, because it is short enough to quote here. The ChatGPT and Claude answers, with a side-by-side comparison, are in the companion repository.
+I sent this prompt to ChatGPT, Claude, DeepSeek and Grok, each in a new chat. Below is Grok's answer in full, because it is short enough to quote here. The other three answers, with a side-by-side comparison and notes on how each run went, are in the companion repository.
 
 ### 1. The exact prompt I used
 

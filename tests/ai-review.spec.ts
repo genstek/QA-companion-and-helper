@@ -189,11 +189,26 @@ test.describe('rendering of a reviewed tool (fixture)', () => {
     notes: fixtureNotes,
   };
   const broken: Model = { ...fixture, id: 'broken', name: 'Fixture with missing files', raw: 'tests/fixtures/ai-review/missing-raw.md', review: 'tests/fixtures/ai-review/missing-review.md' };
+  // Once every real tool has been run there is no pending entry left, so the
+  // pending path is also covered by a fixture.
+  const pendingFixture: Model = { id: 'fixture-pending', name: 'Pending fixture (not an AI tool)', status: 'pending', raw: 'tests/fixtures/ai-review/never-run.md', review: 'tests/fixtures/ai-review/never-reviewed.md' };
 
   test.beforeEach(async ({ page }) => {
     await page.route('**/ai-usage/models.json', (route) =>
-      route.fulfill({ json: { ...data, models: [...data.models, fixture, broken] } }),
+      route.fulfill({ json: { ...data, models: [...data.models, fixture, broken, pendingFixture] } }),
     );
+  });
+
+  test('a pending tool shows "not run yet" and no invented content', async ({ page }) => {
+    await openTab(page, pendingFixture.id);
+    await expect(page.getByTestId('ai-select').locator(`option[value="${pendingFixture.id}"]`)).toHaveText(`${pendingFixture.name} (not run yet)`);
+    await expect(page.getByTestId('ai-status')).toHaveText('not run yet');
+    await expect(page.getByTestId('ai-pending')).toBeVisible();
+    await expect(page.getByTestId('ai-total-value')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="score-"]')).toHaveCount(0);
+    await expect(page.getByTestId(`compare-total-${pendingFixture.id}`)).toHaveText('—');
+    await expect(page.getByTestId('ai-raw')).toHaveText('Not run yet.');
+    await expect(page.getByTestId('ai-review-body')).toHaveText('Not reviewed yet.');
   });
 
   test('scorecard, total, comparison, raw and review', async ({ page }) => {
@@ -225,8 +240,7 @@ test.describe('rendering of a reviewed tool (fixture)', () => {
   test('switching from a reviewed to a pending tool clears the scorecard', async ({ page }) => {
     await openTab(page, 'fixture');
     await expect(page.getByTestId('ai-total-value')).toBeVisible();
-    const target = pending[0] ?? data.models[0];
-    await page.getByTestId('ai-select').selectOption(target.id);
+    await page.getByTestId('ai-select').selectOption(pendingFixture.id);
     await expect(page.getByTestId('ai-total-value')).toHaveCount(0);
     await expect(page.locator('[data-testid^="score-"]')).toHaveCount(0);
   });
