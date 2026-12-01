@@ -863,9 +863,9 @@ The raw, unedited responses are in **Appendix A**. They can also be compared sid
 with scores, in the interactive version:
 <https://genstek.github.io/QA-companion-and-helper/#ai-review>.
 
-> **TODO (author):** run `ai-usage/prompt.md` unchanged in Gemini, ChatGPT and Grok, and save each
-> answer as `ai-usage/<tool>/raw.md` (see `ai-usage/README.md`). No tool has been run yet, and no
-> response has been written or simulated in its place.
+> **TODO (author):** run `ai-usage/prompt.md` unchanged in Claude, ChatGPT, DeepSeek, Gemini and Grok,
+> and save each answer as `ai-usage/<tool>/raw.md` (see `ai-usage/RUN-PROTOCOL.md`). No tool has been
+> run yet, and no response has been written or simulated in its place.
 
 ## 4.3 What I changed and why
 
