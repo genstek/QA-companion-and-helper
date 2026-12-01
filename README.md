@@ -6,6 +6,19 @@ document to submit, an interactive companion page, reproducible test data and au
 
 Companion page (GitHub Pages, once enabled): <https://genstek.github.io/QA-companion-and-helper/>
 
+## For reviewers
+
+- **The submission is the PDF.** Its Word source is `docs/QA_Home_Assignment_Gennady_Glukhov.docx`;
+  everything else here is optional supporting material.
+- **Interactive companion:** `qa-companion.html`, sent as a zip with the PDF (also built by CI as the
+  `qa-companion-html` artifact). It is one self-contained file and works offline in Chrome or Edge.
+- **Part 4 material:** [`ai-usage/`](ai-usage/): the prompt, the four raw answers (unedited), my reviews
+  and scores, and the blind LLM-judge output.
+- **How this repository was made:** I built it with Claude Code, as Part 4.2 of the document says; the
+  commits signed "Claude" are that work. How I used AI for the answers themselves is also in Part 4.2.
+- Nothing here was run against the real product. The test data and the simulation illustrate the test
+  cases and the Part 3 failure.
+
 ## What / Where
 
 | What | Where |
