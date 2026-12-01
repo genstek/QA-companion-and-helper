@@ -22,7 +22,7 @@ so the comparison is fair and the raw answers are genuine.
 | 5 | Read the answer against the rubric in `models.json` and write your review: verdict, table of changes, `## Reflection`. | `ai-usage/<tool>/review.md` |
 | 6 | Score each rubric criterion 0–2, with a one-line note, and set `"status": "done"`. | `models.json`: `scores`, `notes` |
 
-Tool folders already exist: `claude/`, `chatgpt/`, `deepseek/`, `gemini/`, `grok/`.
+Tool folders: `chatgpt/`, `claude/`, `deepseek/`, `grok/`. Gemini is the judge, not a tool under test.
 
 ## LLM as a judge (optional)
 

@@ -147,7 +147,10 @@ for (const m of done) {
     await expect(raw.locator('.file-error')).toHaveCount(0);
     await expect(raw).not.toContainText('Not run yet');
     expect((await raw.textContent())!.trim().length).toBeGreaterThan(0);
-    await expect(page.getByTestId('ai-review-body')).toContainText('Reflection');
+    await expect(page.getByTestId('ai-review-body')).toContainText(/What I (would )?change/);
+    if ((m as any).scores_status === 'draft') await expect(page.getByTestId('ai-scores-draft')).toBeVisible();
+    else await expect(page.getByTestId('ai-scores-draft')).toHaveCount(0);
+    if ((m as any).note) await expect(page.getByTestId('ai-run-note')).toHaveText((m as any).note);
   });
 }
 
@@ -163,6 +166,7 @@ for (const m of pending) {
     await expect(page.getByTestId(`compare-total-${m.id}`)).toHaveText('—');
     await expect(page.getByTestId('ai-raw')).toHaveText('Not run yet.');
     await expect(page.getByTestId('ai-review-body')).toHaveText('Not reviewed yet.');
+    if ((m as any).note) await expect(page.getByTestId('ai-pending-note')).toHaveText((m as any).note);
   });
 }
 
@@ -236,4 +240,14 @@ test.describe('rendering of a reviewed tool (fixture)', () => {
     await expect(page.getByTestId('ai-total-value')).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
+});
+
+test('a link without a mode opens the single-tool view, even after the compare view', async ({ page }) => {
+  const [a, b] = data.models;
+  await page.goto(`/#ai-review?model=${a.id}&mode=compare&b=${b.id}`);
+  await expect(page.getByTestId('ai-view-compare')).toBeVisible();
+  await page.evaluate((id) => { location.hash = `#ai-review?model=${id}`; }, b.id);
+  await expect(page.getByTestId('ai-view-single')).toBeVisible();
+  await expect(page.getByTestId('ai-view-compare')).toBeHidden();
+  await expect(page.getByTestId('ai-select')).toHaveValue(b.id);
 });

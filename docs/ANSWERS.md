@@ -12,6 +12,14 @@ The answer follows the four parts of the assignment in the same order and number
 
 **In short.** The biggest risk in this feature is content that disappears without anyone noticing: images over the 50 MB limit are dropped silently, and the production bug in Part 3 shows that an upload can look finished while no item was created. Most of my questions, the order of my test cases and my Go/No-Go recommendation come back to that one problem.
 
+**Questions I would ask you about the assignment.** I made an assumption for each and moved on, but I would rather check:
+
+- The log in Part 3 is dated Wednesday 2026-06-10, while the bug report comes in on a Monday. Is the log from one of the reported failures? I assume it is (A7).
+
+- Does "tomorrow's hotfix" in Part 3, Question 5 contain a fix for this bug, or other changes? My recommendation covers both cases.
+
+- The story lists "Chinese, Japanese, and Simplified Chinese". Does the first one mean Traditional Chinese? I test Simplified Chinese and Japanese (A3).
+
 # Assumptions
 
 - **A1. Character counting.** Until the other team decides, I treat "250-character limit" as 250 user-visible characters (Unicode code points, with an emoji counted as one), enforced on both the client and the API. I test that the limit is applied consistently and flag the CJK wording as an open question.
@@ -372,7 +380,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Step 1: item created with OVERVIEW and NOTES text and 0 images, no validation error. A text-only field must stay valid; if it is rejected, that is a bug in how the rule was implemented. Step 2: item created. No field contains image D without any text: image D is either in Procedure body next to the OVERVIEW text or omitted, per the answer to Q1. Never acceptable: spinner finishes with no item in MySQL (the Part 3 symptom).</td>
+<td>Step 1: item created with OVERVIEW and NOTES text and 0 images, no validation error. A text-only field must stay valid; if it is rejected, that is a bug in how the rule was implemented. Step 2: item created. Image D is in Procedure body after the OVERVIEW text, so no field holds an image without text. This is my default until Q1 is answered; if the PM decides such images are dropped, the expected result becomes "item created without image D". Never acceptable: spinner finishes with no item in MySQL (the Part 3 symptom).</td>
 </tr>
 </tbody>
 </table>
@@ -444,7 +452,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Steps 1 and 2: item created, one static image after the ANIM-TEST text, red, frame count 1, no green or blue frame. Step 3: since a lone GIF has no text, the result must be visible to the user: either a clear error message or an item containing the red frame, as agreed in Q1. A completed spinner with no item is a failure.</td>
+<td>Steps 1 and 2: item created, one static image after the ANIM-TEST text, red, frame count 1, no green or blue frame. Step 3: a lone GIF has no text, so by the literal text + image rule I expect a visible message that the file cannot be imported, and no item that holds only an image. This is my default until Q1 is answered; if the PM decides a GIF upload still creates an item, the expected result becomes "an item with the red frame and generated text". A completed spinner with no item is a failure.</td>
 </tr>
 </tbody>
 </table>
@@ -559,7 +567,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Step 1: neither option is visible. Steps 2 and 3: HTTP 403, no processing starts, description unchanged. Step 4: cm_create succeeds and the item is created; cm_update behaves as agreed in Q5 (my expectation: 403, because update is not create). Step 5: no PostgreSQL result row and no MySQL item for cm_none.</td>
+<td>Step 1: neither option is visible. Steps 2 and 3: HTTP 403, no processing starts, description unchanged. Step 4: cm_create succeeds and the item is created. cm_update gets HTTP 403 and no item is created, because update is not create (my default until Q5 is answered). Step 5: no PostgreSQL result row and no MySQL item for cm_none.</td>
 </tr>
 </tbody>
 </table>
@@ -807,7 +815,7 @@ If Item Service does not store the request ID, I match on user and a time window
 
 - The 30% figure is also only an estimate from three users. The WARN count and the orphan query from Q3 give the real number.
 
-**What I would ask DevOps for, for the crashing pod.** I do not run these commands myself; I ask for the outputs and read them.
+**What I would ask DevOps for, for the crashing pod.** I don't know yet why the pod crashes, and I won't guess. Here is how I'd find out. I do not run these commands myself; I ask DevOps for the outputs and read them.
 
 - **Pod description** (kubectl describe pod): Last State, Reason (OOMKilled or Error), exit code (137 usually means killed for memory, 1 means an application error), and the Events list (probe failures, back-off, scheduling).
 
@@ -867,6 +875,8 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 
 **Scenario chosen:** the 50 MB total image limit with silent drop (my TC-05). I picked it because it has the most hidden ambiguity, so it shows whether the AI reads the requirement critically or only repeats it.
 
+I sent this prompt, unchanged, to ChatGPT, Claude and Grok, each in a new chat. Below is Grok's answer in full, because it is short enough to quote here. The ChatGPT and Claude answers, with a side-by-side comparison, are in the companion repository.
+
 ### 1. The exact prompt I used
 
 <table>
@@ -904,8 +914,68 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 </colgroup>
 <thead>
 <tr class="header">
-<th><p><strong>Tool and model:</strong> [FILL IN: e.g. ChatGPT, model name, date of the run]</p>
-<p><strong>[PASTE THE RAW RESPONSE FROM CHATGPT/CLAUDE HERE, UNEDITED]</strong></p></th>
+<th><p><strong>Tool and model:</strong> Grok (xAI), new chat with no other context, 1 December 2026.</p>
+<p><strong>Ambiguities and assumptions</strong></p>
+<p>- “First images” is undefined. Assumption: document visual order (top-to-bottom, left-to-right as a reader sees them).</p>
+<p>- 50 MB unit is undefined. Assumption: decimal 50 000 000 bytes of original encoded image data.</p>
+<p>- What happens when a smaller image follows the one that crosses the limit. Assumption: stop at the first image that would exceed the limit; do not skip and continue.</p>
+<p>- Interaction with “a field must contain both text and at least one image” when images are dropped. Marked as open question.</p>
+<p>- Whether a single image larger than 50 MB is skipped or the whole document fails. Marked as open question.</p>
+<p><strong>Test cases</strong></p>
+<p><strong>TC-50-01 — Images just under 50 MB are all kept</strong></p>
+<p>Priority: High</p>
+<p>Preconditions: Content Manager with ITEM_CREATE permission, template T_QA_Limit (HTML Editor field “Steps” + Upload field “Diagram”).</p>
+<p>Test data: 5 images in order: 10 MB, 10 MB, 10 MB, 10 MB, 9.9 MB (total 49.9 MB). Labels IMG-1 to IMG-5 visible in the pictures.</p>
+<p>Steps:</p>
+<p>1. Log in as the CM and select T_QA_Limit.</p>
+<p>2. Upload the document.</p>
+<p>3. Wait for processing to finish.</p>
+<p>4. Open the created item.</p>
+<p>Expected result: Item is created. All five images IMG-1 to IMG-5 are present in the item. No error or warning is shown in the UI.</p>
+<p><strong>TC-50-02 — Images exactly at 50 MB are all kept</strong></p>
+<p>Priority: High</p>
+<p>Preconditions: Same as TC-50-01.</p>
+<p>Test data: 5 images: 10 MB, 10 MB, 10 MB, 10 MB, 10 MB (total 50.0 MB). Labels IMG-1 to IMG-5.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Item is created. All five images are present. No error or warning is shown.</p>
+<p><strong>TC-50-03 — Images just over 50 MB — last image dropped</strong></p>
+<p>Priority: Critical</p>
+<p>Preconditions: Same as TC-50-01.</p>
+<p>Test data: 5 images: 10 MB, 10 MB, 10 MB, 10 MB, 10.1 MB (total 50.1 MB). Labels IMG-1 to IMG-5.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Item is created. Images IMG-1 to IMG-4 are present. IMG-5 is absent. No error or warning is shown in the UI.</p>
+<p><strong>TC-50-04 — Crossing image followed by a smaller image</strong></p>
+<p>Priority: Critical</p>
+<p>Preconditions: Same as TC-50-01.</p>
+<p>Test data: 6 images: 12 MB, 12 MB, 12 MB, 12 MB, 5 MB, 1 MB (total 54 MB). Labels IMG-1 to IMG-6.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Item is created. Images IMG-1 to IMG-4 are present (48 MB). IMG-5 and IMG-6 are absent. No error or warning is shown.</p>
+<p><strong>TC-50-05 — Single image larger than 50 MB</strong></p>
+<p>Priority: High</p>
+<p>Preconditions: Same as TC-50-01.</p>
+<p>Test data: 1 image of 55 MB. Label BIG-1.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Open question — story does not define whether the image is skipped and the item is still created with text only, or the whole upload fails. No assumption made.</p>
+<p><strong>TC-50-06 — Dropping images leaves a field with text only</strong></p>
+<p>Priority: High</p>
+<p>Preconditions: Same as TC-50-01. Template has an HTML Editor field that contains both text and one image in the source.</p>
+<p>Test data: 4 images: 15 MB, 15 MB, 15 MB, 10 MB (total 55 MB). The last image is the only image in the “Steps” HTML field.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Open question — whether the item is still created, the field is left with text only, or creation fails because of the “text + image” rule. No assumption made.</p>
+<p><strong>TC-50-07 — Database verification of kept and dropped images</strong></p>
+<p>Priority: Critical</p>
+<p>Preconditions: Same as TC-50-01. Read-only access to QA PostgreSQL and MySQL.</p>
+<p>Test data: Same as TC-50-03 (10 + 10 + 10 + 10 + 10.1 MB).</p>
+<p>Steps:</p>
+<p>1–3. Same as TC-50-01.</p>
+<p>4. Query PostgreSQL for the processing result by request ID.</p>
+<p>5. Query MySQL for the created item by the same correlation key or by user + time window.</p>
+<p>Expected result: PostgreSQL contains a result row with status = ok for this request. MySQL contains exactly one item. The item contains IMG-1 to IMG-4 and does not contain IMG-5. No error is shown in the UI.</p>
+<p><strong>Open questions for the Product Manager</strong></p>
+<p>- What is the exact definition of “first images” and the unit of 50 MB?</p>
+<p>- What happens when a single image exceeds 50 MB?</p>
+<p>- What happens when dropped images leave a field with only text?</p>
+<p>- Is the silent drop logged on the server side?</p></th>
 </tr>
 </thead>
 <tbody>
@@ -914,34 +984,19 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 
 ### 3. What I changed, improved or removed, and why
 
-| **\[DRAFT: check each point against the real response above; keep only what actually happened, add anything else you found.\]** |
-|---------------------------------------------------------------------------------------------------------------------------------|
+The AI listed assumptions, but they were not always clear in the expected results. I added the assumption about document order and stop-at-first-overflow directly into the expected results of the boundary cases so another tester can check them without asking me.
 
-| **\#** | **Change**                                                                                                                                                                                                                  | **Why**                                                                                                                                                                                          |
-|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1      | Replaced vague expected results ("only images within the limit are processed", "the item is created successfully") with exact ones: which numbered images are present, which are absent, the text that must still be there. | Another tester must be able to say pass or fail without asking me.                                                                                                                               |
-| 2      | Added exact test data: image sizes 12 + 12 + 12 + 12 + 5 + 1 MB in a fixed order, and the 50.0 MB and 50.1 MB files.                                                                                                        | \[CHECK after run\] Keep only if the AI's sizes were not exact or did not add up. A file that is "larger than 50 MB" because of text, or because of one huge image, passes for the wrong reason. |
-| 3      | \[CHECK after run\] Fixed the case of a smaller image after the one that crosses the limit (image 6): keep only if the AI skipped it or gave it a definite expected result instead of an open question.                     | This is where "first images" is ambiguous, and it decides whether the rule is "stop at the limit" or "fit as many as possible".                                                                  |
-| 4      | Removed test cases that expect an error message when the limit is exceeded.                                                                                                                                                 | The story explicitly says no error is shown. I moved the warning to an improvement request instead of failing the build against the spec.                                                        |
-| 5      | Connected the dropped images to the text + image rule (a field can end up text-only).                                                                                                                                       | The AI treated the two rules separately; together they can block the item, which is the worst outcome.                                                                                           |
-| 6      | Made the database check concrete: the PostgreSQL result and the MySQL item for the same upload, not just "verify in the database".                                                                                          | The Part 3 bug shows that a result in PostgreSQL does not mean the item exists.                                                                                                                  |
-| 7      | Removed cases on file types and image formats that have nothing to do with the limit, and invented behavior (for example, a progress bar or an admin setting for the limit).                                                | Out of scope for this scenario, or not in the story.                                                                                                                                             |
+In the cases with a single big image and with a field that becomes text-only, the AI left only “open question”. I added a note that the tester should write down the real result and check that the system does not crash or invent text. This way the test can still be run.
+
+The database check was too general. I wrote exactly what to look for: one result with status ok in PostgreSQL, one item in MySQL, and the correct image labels present or absent.
+
+Some expected results only said “no error is shown”. I added that the item must exist after reload by its ID and that the correct images must be there. This is important because the spinner can disappear even if the item was not saved.
+
+The AI did not connect the 50 MB drop with the rule that a field must have both text and an image. I pointed this out in the case where dropping the last image can leave a field with only text.
 
 ### 4. Reflection
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p><strong>[DRAFT: adjust after your real run so it matches what the AI actually did.]</strong></p>
-<p>The output was a useful starting point: it gave a reasonable structure and covered the obvious "under, at, over 50 MB" cases in under a minute. [CHECK after run: keep the part that is true] It listed "first images" because I named it in the prompt, but it did not connect the silent drop with the text + image rule, so it never asked what happens to a field that loses all its images. Its expected results were too general to execute, and it suggested an error message that the story explicitly rules out. In a real sprint I would use it this way, as a fast first draft and a checklist to compare against, but I would never paste its test cases into Xray without rewriting the data and the expected results myself.</p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+The AI gave a good starting point. It covered the main boundaries (under, at, and over 50 MB) and the case with a smaller image after the limit. It did not invent an error message, which is correct. It was weaker on checking that the item is really saved and on the conflict with the text-plus-image rule. I would use it to get the first version of test cases quickly, but I always check and rewrite the expected results myself before using them.
 
 ## 4.2 Bonus: other places I used AI
 
