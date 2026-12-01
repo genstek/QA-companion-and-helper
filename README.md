@@ -18,7 +18,7 @@ Companion page (GitHub Pages, once enabled): <https://genstek.github.io/QA-compa
 | Prompt, rubric, tool list, raw responses and reviews | `ai-usage/` (see [`ai-usage/README.md`](ai-usage/README.md)) |
 | Test data for the 50 MB rule (exact-size images, DOCX, manifest) | `test-data-factory/` (see [its README](test-data-factory/README.md)) |
 | Part 3 helpers: log triage, PostgreSQL/MySQL reconcile | `tools/log_triage.py`, `tools/reconcile.py`, samples in `tools/samples/` |
-| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **42 tests** (38 desktop + 4 mobile) |
+| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **44 tests** (39 desktop + 5 mobile) |
 | Python tests (factory, oracle, tools, docx build) | `test-data-factory/test_*.py`, `tools/test_*.py`: **45 tests** |
 | CI | `.github/workflows/ci.yml` |
 
