@@ -875,7 +875,16 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 
 **Scenario chosen:** the 50 MB total image limit with silent drop (my TC-05). I picked it because it has the most hidden ambiguity, so it shows whether the AI reads the requirement critically or only repeats it.
 
-I sent this prompt to ChatGPT, Claude, DeepSeek and Grok, each in a new chat. Below is Grok's answer in full, because it is short enough to quote here. The other three answers, with a side-by-side comparison and notes on how each run went, are in the companion repository.
+I sent this prompt to ChatGPT, Claude, DeepSeek and Grok, each in a new chat, and scored every answer on the same rubric: 10 criteria, 0 to 2 points each. Gemini scored them as well, blind, without the tool names.
+
+| Tool                | My score | Gemini | Strongest point                                                         | Main gap                                                   |
+|---------------------|----------|--------|-------------------------------------------------------------------------|------------------------------------------------------------|
+| Claude              | 11/20    | 12/20  | Compares the PostgreSQL result with the MySQL item for the same request | Boundaries 0.1 MB apart, not 1 byte                        |
+| DeepSeek            | 11/20    | 14/20  | The only one that checks the log for dropped images                     | Every case is P1, boundaries 0.1 MB apart                  |
+| ChatGPT             | 10/20    | 11/20  | Byte-exact boundaries and nine ambiguities                              | About 2,400 words, no log check                            |
+| Grok (quoted below) | 9/20     | 11/20  | Short, with a concrete database check                                   | Coarse boundaries, does not ask where the size is measured |
+
+All four test only DOCX, and none has damaged, zero-byte or converted images. The full answers, my notes per criterion and Gemini's notes are in the companion repository, folder ai-usage: [<u>https://github.com/genstek/QA-companion-and-helper</u>](https://github.com/genstek/QA-companion-and-helper). Below is Grok's answer in full, because it is short enough to quote here.
 
 ### 1. The exact prompt I used
 
