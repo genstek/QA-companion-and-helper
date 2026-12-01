@@ -4,14 +4,15 @@ Submission material for the **QA Engineer technical home assignment**
 ("AI-Powered Document-to-Item Creation with Image Support"): the written answers, the Word
 document to submit, an interactive companion page, reproducible test data and automated checks.
 
-Companion page (GitHub Pages, once enabled): <https://genstek.github.io/QA-companion-and-helper/>
+Companion page online: <https://genstek.github.io/QA-companion-and-helper/> (the same page as `qa-companion.html`).
 
 ## For reviewers
 
 - **The submission is the PDF.** Its Word source is `docs/QA_Home_Assignment_Gennady_Glukhov.docx`;
   everything else here is optional supporting material.
 - **Interactive companion:** `qa-companion.html`, sent as a zip with the PDF (also built by CI as the
-  `qa-companion-html` artifact). It is one self-contained file and works offline in Chrome or Edge.
+  `qa-companion-html` artifact), or online at the link above. The file is self-contained and works offline in
+  Chrome or Edge.
 - **Part 4 material:** [`ai-usage/`](ai-usage/): the prompt, the four raw answers (unedited), my reviews
   and scores, and the blind LLM-judge output.
 - **How this repository was made:** I built it with Claude Code, as Part 4.2 of the document says; the
@@ -97,5 +98,5 @@ To add or re-run an AI tool for Part 4, follow [`ai-usage/README.md`](ai-usage/R
 
 ## Publish the page
 
-In the GitHub repository settings, open **Pages** and set *Source: Deploy from a branch* to
-`main` / `(root)`. `.nojekyll` is already in place.
+GitHub Pages serves `main` / `(root)` at <https://genstek.github.io/QA-companion-and-helper/>, updated on
+every merge (Settings → Pages). `.nojekyll` keeps GitHub from processing the files.
