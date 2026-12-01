@@ -1,4 +1,112 @@
 {
-  "intro": "",
-  "categories": []
+  "intro": "Chosen for this stack: a React front end, a Python Document Processing service, a Java Item Service, PostgreSQL and MySQL, all on Kubernetes. The rule from Part 1.3 applies to every tool: automate the structure of AI output (how many images, in which field, in what order), never its exact wording.",
+  "categories": [
+    {
+      "id": "ui",
+      "name": "UI end-to-end",
+      "need": "The description counter and validation, hidden controls for users without permission, and a few end-to-end checks that an uploaded document becomes an item.",
+      "tools": [
+        { "name": "Playwright", "fit": "recommended", "note": "One tool for UI and API steps in the same test, which suits upload-then-verify flows.",
+          "pros": ["Auto-waiting cuts flaky waits on the processing spinner", "Chromium, Firefox and WebKit from one test", "API requests and file uploads inside UI tests", "Trace viewer for failed CI runs"],
+          "cons": ["Tests in TypeScript or Python, not Java like the monolith", "Needs stable test data and accounts in QA"],
+          "testCases": ["TC-01", "TC-02", "TC-03", "TC-11"] },
+        { "name": "Cypress", "fit": "alternative", "note": "Good developer experience if the front-end team already uses it.",
+          "pros": ["Fast feedback while writing tests", "Large ecosystem"],
+          "cons": ["Weaker for multi-tab and cross-origin flows", "File-upload and API-heavy flows need plugins"],
+          "testCases": ["TC-01"] },
+        { "name": "Selenium WebDriver", "fit": "not-recommended", "note": "Only if a Selenium grid and framework already exist.",
+          "pros": ["Mature, every language", "Existing grids in many companies"],
+          "cons": ["More boilerplate and explicit waits", "Slower to write and more flaky for async UIs"],
+          "testCases": [] }
+      ]
+    },
+    {
+      "id": "api",
+      "name": "API and service",
+      "need": "The 50 MB rule with fixed files, T_ scoping, the permission matrix and the 250-character limit on the server side. Deterministic and run on every build.",
+      "tools": [
+        { "name": "pytest + requests", "fit": "recommended", "note": "Python matches the Document Processing service and the test-data factory in this repository.",
+          "pros": ["Parametrised tests for the TC-05 files and the permission matrix", "Fixtures reuse the byte-exact test files", "Easy to add read-only SQL checks in the same test"],
+          "cons": ["The Item Service team may prefer Java tests", "Needs a mocked OpenAI for deterministic runs"],
+          "testCases": ["TC-01", "TC-05", "TC-10", "TC-11"] },
+        { "name": "REST Assured", "fit": "alternative", "note": "Java, so it can live next to the Item Service code.",
+          "pros": ["Same language as the monolith", "Fluent assertions on JSON responses"],
+          "cons": ["Test files and SQL helpers have to be written again in Java"],
+          "testCases": ["TC-10", "TC-11"] },
+        { "name": "Postman / Newman", "fit": "alternative", "note": "Useful for exploring the upload API and sharing requests with developers.",
+          "pros": ["Quick to start", "Easy to share collections"],
+          "cons": ["Hard to maintain as a regression suite", "Weak for binary test files and data-driven cases"],
+          "testCases": ["TC-11"] }
+      ]
+    },
+    {
+      "id": "data",
+      "name": "Database consistency",
+      "need": "Every PostgreSQL result with status ok has an item in MySQL (the Part 3 bug), and stored descriptions keep every character (utf8mb4).",
+      "tools": [
+        { "name": "pytest with read-only SQL", "fit": "recommended", "note": "The orphan query from Part 3 runs after every regression run.",
+          "pros": ["Catches \"spinner done, no item\" directly", "Same check works in QA, Staging and, with approval, Production"],
+          "cons": ["Needs read-only credentials and the real schema", "Matching by request id needs a correlation id in both databases"],
+          "testCases": ["TC-01", "TC-02", "TC-12"] },
+        { "name": "Great Expectations or dbt tests", "fit": "not-recommended", "note": "Built for data pipelines, too heavy for two tables.",
+          "pros": ["Good reports"], "cons": ["Setup cost far above the value here"], "testCases": [] }
+      ]
+    },
+    {
+      "id": "contract",
+      "name": "Contract between services",
+      "need": "The completion event from Document Processing to Item Service: what is sent, what the acknowledgement looks like, and what happens when it does not come.",
+      "tools": [
+        { "name": "Pact", "fit": "recommended", "note": "Consumer-driven contracts between the Python and Java services; the Part 3 bug lives exactly at this boundary.",
+          "pros": ["Breaks the build when one side changes the event or the ack", "Works across Python and Java"],
+          "cons": ["Both teams have to adopt it", "Does not test timing or retries on its own"],
+          "testCases": ["TC-12"] },
+        { "name": "JSON Schema / AsyncAPI checks", "fit": "alternative", "note": "A lighter start: validate the event against a shared schema.",
+          "pros": ["Cheap to add"], "cons": ["Checks shape, not behaviour"], "testCases": ["TC-12"] }
+      ]
+    },
+    {
+      "id": "chaos",
+      "name": "Fault injection",
+      "need": "Prove that a crashing Item Service pod never leads to \"success shown, no item\": kill a pod during uploads, delay the acknowledgement.",
+      "tools": [
+        { "name": "Pod deletion by DevOps (kubectl), later Chaos Mesh", "fit": "recommended", "note": "Start with the manual step from TC-12, then schedule it with Chaos Mesh in the QA namespace.",
+          "pros": ["Reproduces the production failure mode", "Chaos Mesh makes it repeatable"],
+          "cons": ["Needs DevOps time and a two-replica QA setup"],
+          "testCases": ["TC-12"] },
+        { "name": "Toxiproxy", "fit": "alternative", "note": "Adds latency between services to test the 30-second acknowledgement timeout.",
+          "pros": ["Precise control of delays and dropped connections"], "cons": ["Has to sit in the traffic path"], "testCases": ["TC-12"] }
+      ]
+    },
+    {
+      "id": "load",
+      "name": "Load and performance",
+      "need": "Processing time and memory for 1 MB, 20 MB and 49 MB documents, and five parallel uploads of the largest one (risk R8).",
+      "tools": [
+        { "name": "k6", "fit": "recommended", "note": "Scripts in JavaScript with pass/fail thresholds that fit a scheduled CI job.",
+          "pros": ["Thresholds fail the run automatically", "Light on resources"],
+          "cons": ["Multipart uploads of large files need care", "Real OpenAI calls make runs expensive"],
+          "testCases": [] },
+        { "name": "Locust", "fit": "alternative", "note": "Python, so it can reuse the test-data factory.",
+          "pros": ["Same language as the factory"], "cons": ["Fewer built-in reports"], "testCases": [] },
+        { "name": "JMeter", "fit": "not-recommended", "note": "Only if the company already standardised on it.",
+          "pros": ["Widely known"], "cons": ["Heavy GUI-driven scripts, hard to review"], "testCases": [] }
+      ]
+    },
+    {
+      "id": "ai-eval",
+      "name": "AI output quality",
+      "need": "Image placement and Upload-field matching on a fixed golden set, run several times, measured against the threshold the PM agrees (Q4).",
+      "tools": [
+        { "name": "Golden set + promptfoo", "fit": "recommended", "note": "Runs the same documents repeatedly and asserts structure: image count, order between text markers, target field.",
+          "pros": ["Repeat runs expose non-determinism", "Tracks a match rate over model or prompt changes"],
+          "cons": ["Needs the golden set and the threshold first", "Costs OpenAI calls on every run"],
+          "testCases": ["TC-03", "TC-04"] },
+        { "name": "DeepEval", "fit": "alternative", "note": "Python framework for LLM evaluation with pytest integration.",
+          "pros": ["Fits a pytest suite"], "cons": ["Semantic metrics need care to be meaningful here"], "testCases": ["TC-04"] },
+        { "name": "Manual review", "fit": "recommended", "note": "Whether an image belongs in a field is still a human judgement (Part 1.3).",
+          "pros": ["Catches wrong but plausible placements"], "cons": ["Slow; done before release and after model or prompt changes"], "testCases": ["TC-04", "TC-09"] }
+      ]
+    }
+  ]
 }
