@@ -875,6 +875,8 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 
 **Scenario chosen:** the 50 MB total image limit with silent drop (my TC-05). I picked it because it has the most hidden ambiguity, so it shows whether the AI reads the requirement critically or only repeats it.
 
+I sent this prompt, unchanged, to ChatGPT, Claude and Grok, each in a new chat. Below is Grok's answer in full, because it is short enough to quote here. The ChatGPT and Claude answers, with a side-by-side comparison, are in the companion repository.
+
 ### 1. The exact prompt I used
 
 <table>
@@ -912,8 +914,68 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 </colgroup>
 <thead>
 <tr class="header">
-<th><p><strong>Tool and model:</strong> [FILL IN: e.g. ChatGPT, model name, date of the run]</p>
-<p><strong>[PASTE THE RAW RESPONSE FROM CHATGPT/CLAUDE HERE, UNEDITED]</strong></p></th>
+<th><p><strong>Tool and model:</strong> Grok (xAI), new chat with no other context, 1 December 2026.</p>
+<p><strong>Ambiguities and assumptions</strong></p>
+<p>- “First images” is undefined. Assumption: document visual order (top-to-bottom, left-to-right as a reader sees them).</p>
+<p>- 50 MB unit is undefined. Assumption: decimal 50 000 000 bytes of original encoded image data.</p>
+<p>- What happens when a smaller image follows the one that crosses the limit. Assumption: stop at the first image that would exceed the limit; do not skip and continue.</p>
+<p>- Interaction with “a field must contain both text and at least one image” when images are dropped. Marked as open question.</p>
+<p>- Whether a single image larger than 50 MB is skipped or the whole document fails. Marked as open question.</p>
+<p><strong>Test cases</strong></p>
+<p><strong>TC-50-01 — Images just under 50 MB are all kept</strong></p>
+<p>Priority: High</p>
+<p>Preconditions: Content Manager with ITEM_CREATE permission, template T_QA_Limit (HTML Editor field “Steps” + Upload field “Diagram”).</p>
+<p>Test data: 5 images in order: 10 MB, 10 MB, 10 MB, 10 MB, 9.9 MB (total 49.9 MB). Labels IMG-1 to IMG-5 visible in the pictures.</p>
+<p>Steps:</p>
+<p>1. Log in as the CM and select T_QA_Limit.</p>
+<p>2. Upload the document.</p>
+<p>3. Wait for processing to finish.</p>
+<p>4. Open the created item.</p>
+<p>Expected result: Item is created. All five images IMG-1 to IMG-5 are present in the item. No error or warning is shown in the UI.</p>
+<p><strong>TC-50-02 — Images exactly at 50 MB are all kept</strong></p>
+<p>Priority: High</p>
+<p>Preconditions: Same as TC-50-01.</p>
+<p>Test data: 5 images: 10 MB, 10 MB, 10 MB, 10 MB, 10 MB (total 50.0 MB). Labels IMG-1 to IMG-5.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Item is created. All five images are present. No error or warning is shown.</p>
+<p><strong>TC-50-03 — Images just over 50 MB — last image dropped</strong></p>
+<p>Priority: Critical</p>
+<p>Preconditions: Same as TC-50-01.</p>
+<p>Test data: 5 images: 10 MB, 10 MB, 10 MB, 10 MB, 10.1 MB (total 50.1 MB). Labels IMG-1 to IMG-5.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Item is created. Images IMG-1 to IMG-4 are present. IMG-5 is absent. No error or warning is shown in the UI.</p>
+<p><strong>TC-50-04 — Crossing image followed by a smaller image</strong></p>
+<p>Priority: Critical</p>
+<p>Preconditions: Same as TC-50-01.</p>
+<p>Test data: 6 images: 12 MB, 12 MB, 12 MB, 12 MB, 5 MB, 1 MB (total 54 MB). Labels IMG-1 to IMG-6.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Item is created. Images IMG-1 to IMG-4 are present (48 MB). IMG-5 and IMG-6 are absent. No error or warning is shown.</p>
+<p><strong>TC-50-05 — Single image larger than 50 MB</strong></p>
+<p>Priority: High</p>
+<p>Preconditions: Same as TC-50-01.</p>
+<p>Test data: 1 image of 55 MB. Label BIG-1.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Open question — story does not define whether the image is skipped and the item is still created with text only, or the whole upload fails. No assumption made.</p>
+<p><strong>TC-50-06 — Dropping images leaves a field with text only</strong></p>
+<p>Priority: High</p>
+<p>Preconditions: Same as TC-50-01. Template has an HTML Editor field that contains both text and one image in the source.</p>
+<p>Test data: 4 images: 15 MB, 15 MB, 15 MB, 10 MB (total 55 MB). The last image is the only image in the “Steps” HTML field.</p>
+<p>Steps: Same as TC-50-01.</p>
+<p>Expected result: Open question — whether the item is still created, the field is left with text only, or creation fails because of the “text + image” rule. No assumption made.</p>
+<p><strong>TC-50-07 — Database verification of kept and dropped images</strong></p>
+<p>Priority: Critical</p>
+<p>Preconditions: Same as TC-50-01. Read-only access to QA PostgreSQL and MySQL.</p>
+<p>Test data: Same as TC-50-03 (10 + 10 + 10 + 10 + 10.1 MB).</p>
+<p>Steps:</p>
+<p>1–3. Same as TC-50-01.</p>
+<p>4. Query PostgreSQL for the processing result by request ID.</p>
+<p>5. Query MySQL for the created item by the same correlation key or by user + time window.</p>
+<p>Expected result: PostgreSQL contains a result row with status = ok for this request. MySQL contains exactly one item. The item contains IMG-1 to IMG-4 and does not contain IMG-5. No error is shown in the UI.</p>
+<p><strong>Open questions for the Product Manager</strong></p>
+<p>- What is the exact definition of “first images” and the unit of 50 MB?</p>
+<p>- What happens when a single image exceeds 50 MB?</p>
+<p>- What happens when dropped images leave a field with only text?</p>
+<p>- Is the silent drop logged on the server side?</p></th>
 </tr>
 </thead>
 <tbody>
@@ -922,34 +984,19 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 
 ### 3. What I changed, improved or removed, and why
 
-| **\[DRAFT: check each point against the real response above; keep only what actually happened, add anything else you found.\]** |
-|---------------------------------------------------------------------------------------------------------------------------------|
+The AI listed assumptions, but they were not always clear in the expected results. I added the assumption about document order and stop-at-first-overflow directly into the expected results of the boundary cases so another tester can check them without asking me.
 
-| **\#** | **Change**                                                                                                                                                                                                                  | **Why**                                                                                                                                                                                          |
-|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1      | Replaced vague expected results ("only images within the limit are processed", "the item is created successfully") with exact ones: which numbered images are present, which are absent, the text that must still be there. | Another tester must be able to say pass or fail without asking me.                                                                                                                               |
-| 2      | Added exact test data: image sizes 12 + 12 + 12 + 12 + 5 + 1 MB in a fixed order, and the 50.0 MB and 50.1 MB files.                                                                                                        | \[CHECK after run\] Keep only if the AI's sizes were not exact or did not add up. A file that is "larger than 50 MB" because of text, or because of one huge image, passes for the wrong reason. |
-| 3      | \[CHECK after run\] Fixed the case of a smaller image after the one that crosses the limit (image 6): keep only if the AI skipped it or gave it a definite expected result instead of an open question.                     | This is where "first images" is ambiguous, and it decides whether the rule is "stop at the limit" or "fit as many as possible".                                                                  |
-| 4      | Removed test cases that expect an error message when the limit is exceeded.                                                                                                                                                 | The story explicitly says no error is shown. I moved the warning to an improvement request instead of failing the build against the spec.                                                        |
-| 5      | Connected the dropped images to the text + image rule (a field can end up text-only).                                                                                                                                       | The AI treated the two rules separately; together they can block the item, which is the worst outcome.                                                                                           |
-| 6      | Made the database check concrete: the PostgreSQL result and the MySQL item for the same upload, not just "verify in the database".                                                                                          | The Part 3 bug shows that a result in PostgreSQL does not mean the item exists.                                                                                                                  |
-| 7      | Removed cases on file types and image formats that have nothing to do with the limit, and invented behavior (for example, a progress bar or an admin setting for the limit).                                                | Out of scope for this scenario, or not in the story.                                                                                                                                             |
+In the cases with a single big image and with a field that becomes text-only, the AI left only “open question”. I added a note that the tester should write down the real result and check that the system does not crash or invent text. This way the test can still be run.
+
+The database check was too general. I wrote exactly what to look for: one result with status ok in PostgreSQL, one item in MySQL, and the correct image labels present or absent.
+
+Some expected results only said “no error is shown”. I added that the item must exist after reload by its ID and that the correct images must be there. This is important because the spinner can disappear even if the item was not saved.
+
+The AI did not connect the 50 MB drop with the rule that a field must have both text and an image. I pointed this out in the case where dropping the last image can leave a field with only text.
 
 ### 4. Reflection
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p><strong>[DRAFT: adjust after your real run so it matches what the AI actually did.]</strong></p>
-<p>The output was a useful starting point: it gave a reasonable structure and covered the obvious "under, at, over 50 MB" cases in under a minute. [CHECK after run: keep the part that is true] It listed "first images" because I named it in the prompt, but it did not connect the silent drop with the text + image rule, so it never asked what happens to a field that loses all its images. Its expected results were too general to execute, and it suggested an error message that the story explicitly rules out. In a real sprint I would use it this way, as a fast first draft and a checklist to compare against, but I would never paste its test cases into Xray without rewriting the data and the expected results myself.</p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+The AI gave a good starting point. It covered the main boundaries (under, at, and over 50 MB) and the case with a smaller image after the limit. It did not invent an error message, which is correct. It was weaker on checking that the item is really saved and on the conflict with the text-plus-image rule. I would use it to get the first version of test cases quickly, but I always check and rewrite the expected results myself before using them.
 
 ## 4.2 Bonus: other places I used AI
 

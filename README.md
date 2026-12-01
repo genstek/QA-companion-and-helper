@@ -17,7 +17,7 @@ Companion page (GitHub Pages, once enabled): <https://genstek.github.io/QA-compa
 | Part 2 test-case explorer: filters, risk × test traceability with gaps | **Part 2 · Test cases** tab: `assets/explorer.js`, data in `data/traceability.json` |
 | 50 MB lab: which images survive under each reading of the rule; byte-exact DOCX/PNG downloads | **50 MB lab** tab: `assets/lab.js`, `assets/limit-rule.js`, `assets/fixtures.js` |
 | Part 3 incident lab: failure simulator, log triage, DB reconcile, Go/No-Go builder | **Part 3 · Incident lab** tab: `assets/incident.js`, `assets/incident-sim.js`, data in `data/incident.json`, `data/go-no-go.json` |
-| Which tool for which automated test | **Automation** tab: `assets/tools-guide.js`, data in `data/automation-tools.json` (to be filled) |
+| Which tool for which automated test | **Automation** tab: `assets/tools-guide.js`, data in `data/automation-tools.json` |
 | Part 4 AI review: one tool, compare two, LLM judge vs human | **Part 4 · AI review** tab (`#ai-review`): `assets/ai-review.js`, data in `ai-usage/` |
 | Prompt, rubric, tool list, judge prompt, run protocol, raw responses and reviews | `ai-usage/` (see [`ai-usage/README.md`](ai-usage/README.md), [`RUN-PROTOCOL.md`](ai-usage/RUN-PROTOCOL.md)) |
 | How to fill each feature (data file schemas) | [`data/README.md`](data/README.md) |
@@ -25,7 +25,7 @@ Companion page (GitHub Pages, once enabled): <https://genstek.github.io/QA-compa
 | One offline HTML file with everything inlined | `python3 tools/build_single_html.py` → `dist/qa-companion.html` (also a CI artifact) |
 | Test data for the 50 MB rule (exact-size images, DOCX, manifest) | `test-data-factory/` (see [its README](test-data-factory/README.md)) |
 | Part 3 helpers: log triage, PostgreSQL/MySQL reconcile | `tools/log_triage.py`, `tools/reconcile.py`, samples in `tools/samples/` |
-| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **84 tests** (77 desktop + 7 mobile) |
+| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **83 tests** (76 desktop + 7 mobile) |
 | Python tests (factory, oracle, tools, sync, readiness check, single-file build) | `test-data-factory/test_*.py`, `tools/test_*.py`: **46 tests** |
 | CI | `.github/workflows/ci.yml` |
 
