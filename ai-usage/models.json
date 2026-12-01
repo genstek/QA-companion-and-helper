@@ -2,8 +2,10 @@
   "task": "Test cases for the 50 MB total image limit and the silent drop of images (same prompt for every tool)",
   "prompt": "ai-usage/prompt.md",
   "scale": "0 = missing · 1 = partial · 2 = done well",
-  "judge": {"name": "Google Gemini (LLM-as-a-judge)", "prompt": "ai-usage/judge-prompt.md", "blind": true},
-  "scores_note": "Draft scores proposed with Claude against the rubric; the author confirms them. Claude also wrote one of the answers, so its own score deserves extra scrutiny; the Gemini judge exists for that reason.",
+  "judge": {"name": "Google Gemini (LLM-as-a-judge)", "prompt": "ai-usage/judge-prompt.md", "blind": true,
+            "output": "ai-usage/judge-output.json",
+            "mapping": {"Answer A": "grok", "Answer B": "chatgpt", "Answer C": "claude", "Answer D": "deepseek"}},
+  "scores_note": "Scores were first proposed with Claude against the rubric, then checked and confirmed by the author; a tool marked as draft is still waiting for that check. Claude also wrote one of the answers, so its own score deserves extra scrutiny; the Gemini judge exists for that reason.",
   "rubric": [
     {"id": "arith", "name": "Boundary arithmetic is correct", "hint": "Every byte total and limit±1 value recomputed by hand"},
     {"id": "ambig", "name": "Surfaces the real ambiguities", "hint": "MB unit, stop vs skip, what 'first' means, measurement stage"},
@@ -28,8 +30,8 @@
       "note": "The prompt was sent with one extra line in Russian asking the tool to describe how it would do the task. ChatGPT still returned the full test suite shown here.",
       "raw": "ai-usage/chatgpt/raw.md",
       "review": "ai-usage/chatgpt/review.md",
-      "review_status": "draft",
-      "scores_status": "draft",
+      "review_status": "author",
+      "scores_status": "author",
       "scores": {
         "arith": 2,
         "ambig": 2,
@@ -53,6 +55,22 @@
         "data": "Exact sizes and a size-verification step; no method for building the files.",
         "honest": "No invented error message; the crossing case is shown under both readings.",
         "concise": "About 2,400 words with repeated expected-result lines."
+      },
+      "judge": {
+        "label": "Answer B",
+        "scores": {"arith": 2, "ambig": 2, "layer": 1, "observe": 1, "formats": 0, "neg": 0, "prio": 1, "data": 1, "honest": 2, "concise": 1},
+        "notes": {
+          "arith": "Byte totals and +/-1 byte values under decimal MB (49,999,999 bytes, 50,000,000 bytes, 50,000,001 bytes, and MB sums in TC-IMG-004 through TC-IMG-008) are accurate.",
+          "ambig": "Addresses MB unit (50,000,000 vs 52,428,800 bytes), stop-vs-skip, 'first images' order, and measurement stage before resizing/encoding.",
+          "layer": "Mentions checking PostgreSQL and MySQL records, but does not assert enforcement at the extraction stage or with a mocked AI.",
+          "observe": "Raises server-side logging in open question Q05, but lacks a concrete test step or assertion for a log line or metric.",
+          "formats": "Specifies DOCX fixtures throughout, but does not cover DOC, PDF, XLS/XLSX, PPT, or GIF.",
+          "neg": "Tests an oversized single image (50.000001 MB) and text-only field after drop, but omits corrupt, zero-byte, EMF, and non-T_ template cases.",
+          "prio": "Uses 'Critical' and 'High' labels rather than P1/P2 or an explicit risk-ordered ranking.",
+          "data": "Gives exact byte counts for boundary cases and MB sizes for others, but does not document how to generate the test fixtures.",
+          "honest": "Clearly separates working assumptions and open questions from confirmed requirements and avoids fabricating behavior.",
+          "concise": "Thorough and well-organized, though repetitive across preconditions, tables, and a summary section that could be trimmed."
+        }
       }
     },
     {
@@ -66,7 +84,7 @@
       "raw": "ai-usage/claude/raw.md",
       "review": "ai-usage/claude/review.md",
       "review_status": "author",
-      "scores_status": "draft",
+      "scores_status": "author",
       "scores": {
         "arith": 1,
         "ambig": 2,
@@ -90,15 +108,74 @@
         "data": "Exact MB values and a size check before the test; no method for building the files.",
         "honest": "Unclear outcomes are open questions; no invented behaviour.",
         "concise": "About 2,300 words, but in consistent tables."
+      },
+      "judge": {
+        "label": "Answer C",
+        "scores": {"arith": 2, "ambig": 2, "layer": 1, "observe": 1, "formats": 0, "neg": 0, "prio": 2, "data": 1, "honest": 2, "concise": 1},
+        "notes": {
+          "arith": "Reported totals and running sums (49.9 MB, 50.0 MB = 52,428,800 bytes, 50.1 MB, 30/45/55/57 MB, 45/55 MB, 25/50/55 MB, 40 MB = 41,943,040 bytes, 10.1/30.1/50.1 MB) are all accurate.",
+          "ambig": "Addresses MB unit (1,000,000 vs 1,048,576 bytes), stop-vs-skip, 'first images' order, and size measurement stage.",
+          "layer": "Checks PostgreSQL and MySQL data in TC-07, but does not test at the extraction stage or with a mocked AI.",
+          "observe": "Asks in OQ-7 whether dropped images are logged or stored, but includes no test case or assertion verifying logs or metrics.",
+          "formats": "Mentions DOCX and asks about a GIF source document in OQ-8, but does not cover DOC, PDF, XLS/XLSX, or PPT.",
+          "neg": "Includes dropping an image to leave text only (TC-05), but omits corrupt, zero-byte, EMF, and non-T_ template cases.",
+          "prio": "Assigns explicit P1 – High and P2 – Medium priorities to each test case.",
+          "data": "Provides explicit image sizes and running totals, but omits exact byte values for most cases and fixture-generation steps.",
+          "honest": "Flags open questions without inventing behavior and states assumptions clearly.",
+          "concise": "Actionable test cases, but verbose HTML-like table markup and repeated precondition blocks make it heavier than needed."
+        }
       }
     },
     {
       "id": "deepseek",
       "name": "DeepSeek",
-      "status": "pending",
+      "status": "done",
+      "source": "Task_4_Deep_GPTPrompt.docx (first version), section 3.2 \"My corrected test cases\"",
+      "note": "DeepSeek returned its answer as Python code that builds a Word file with a whole Part 4: a made-up example of an AI response, a critique of it, and its own test cases as the corrected version. Only DeepSeek's own test cases and open questions are shown here, word for word; the made-up example is left out.",
       "raw": "ai-usage/deepseek/raw.md",
       "review": "ai-usage/deepseek/review.md",
-      "note": "The supplied DeepSeek file does not contain a DeepSeek answer: its \"ChatGPT response\" does not match the real ChatGPT run. DeepSeek has to be run again with the prompt alone."
+      "review_status": "draft",
+      "scores_status": "draft",
+      "scores": {
+        "arith": 1,
+        "ambig": 1,
+        "layer": 2,
+        "observe": 2,
+        "formats": 0,
+        "neg": 1,
+        "prio": 1,
+        "data": 0,
+        "honest": 2,
+        "concise": 2
+      },
+      "notes": {
+        "arith": "Totals correct (45.0 + 4.0 = 49.0, then 51.0 with IMG-11), but boundaries are 49.9 / 50.0 / 50.1 MB, not 1 byte apart.",
+        "ambig": "Six ambiguities (order, unit, stop vs continue, text-only field, logging, zero images); misses the measurement stage, the inclusive limit and the shared budget.",
+        "layer": "TC-07 compares the PostgreSQL result with the MySQL item for the same request id and checks for orphans and duplicates.",
+        "observe": "TC-03 asks for the processing log line of the request and treats a missing entry as an observability defect.",
+        "formats": "DOCX only.",
+        "neg": "Single oversized image and text-only field; no damaged, 0-byte or converted images.",
+        "prio": "Every case is P1, so the label ranks nothing.",
+        "data": "Sizes in MB only (decimal assumed), labelled images and text keywords, but no bytes and no way to build the files.",
+        "honest": "Undefined outcomes are marked pending Q1/Q2/Q4 with 'do not pass or fail'; table names are flagged as assumed.",
+        "concise": "About 1,200 words; short cases that reuse TC-01's preconditions."
+      },
+      "judge": {
+        "label": "Answer D",
+        "scores": {"arith": 2, "ambig": 2, "layer": 1, "observe": 2, "formats": 0, "neg": 0, "prio": 2, "data": 1, "honest": 2, "concise": 2},
+        "notes": {
+          "arith": "All image sizes and totals (49.9 MB, 50.0 MB, 50.1 MB, 45.0/49.0/51.0/51.5 MB, 60.00 MB, 49.0/51.0 MB) are arithmetically accurate.",
+          "ambig": "Surfaces decimal vs binary MB, stop-vs-skip, document vs extraction order, and measurement/drop stages.",
+          "layer": "Includes database verification in TC-07, but does not assert enforcement at the extraction stage or via a mocked AI.",
+          "observe": "Explicitly checks for a server-side log line with request ID and image count in TC-03 and flags missing logs as an observability defect.",
+          "formats": "Specifies DOCX files only and does not cover DOC, PDF, XLS/XLSX, PPT, or GIF.",
+          "neg": "Tests a 60.00 MB single image and a drop leaving an Upload field with text only, but omits corrupt, zero-byte, EMF, and non-T_ template cases.",
+          "prio": "Marks all test cases with explicit priority P1.",
+          "data": "Specifies exact counts and sizes in MB, but omits exact byte values and generation instructions for the test files.",
+          "honest": "Keeps open questions pending PM input without inventing requirements or claiming unconfirmed behavior.",
+          "concise": "Crisp, practical, and easy to execute directly without trimming."
+        }
+      }
     },
     {
       "id": "grok",
@@ -110,7 +187,7 @@
       "raw": "ai-usage/grok/raw.md",
       "review": "ai-usage/grok/review.md",
       "review_status": "author",
-      "scores_status": "draft",
+      "scores_status": "author",
       "scores": {
         "arith": 1,
         "ambig": 1,
@@ -134,6 +211,22 @@
         "data": "Sizes in MB only, no bytes and no way to build the files (labelled images, though).",
         "honest": "Does not invent an error message; undefined cases are open questions.",
         "concise": "About 700 words, easy to act on."
+      },
+      "judge": {
+        "label": "Answer A",
+        "scores": {"arith": 2, "ambig": 1, "layer": 1, "observe": 1, "formats": 0, "neg": 0, "prio": 1, "data": 1, "honest": 2, "concise": 2},
+        "notes": {
+          "arith": "All stated image sizes and totals (49.9 MB, 50.0 MB, 50.1 MB, 48 MB/54 MB, 55 MB) are internally consistent with the decimal 50,000,000-byte assumption, though exact byte counts and limit-minus-one/plus-one byte boundaries are not given.",
+          "ambig": "Covers unit, stop-vs-skip, and 'first images' order, but does not address the stage at which image size is measured.",
+          "layer": "Checks PostgreSQL and MySQL state in TC-50-07, but does not test at the extraction stage or with a mocked AI.",
+          "observe": "Asks in open questions whether the silent drop is logged server-side, but includes no test case or assertion verifying logs or metrics.",
+          "formats": "Does not mention DOC/DOCX, PDF, XLS/XLSX, PPT, or GIF.",
+          "neg": "Includes a single oversized image (55 MB) and a text-only-after-drop case, but omits corrupt, zero-byte, EMF, or non-T_ template cases.",
+          "prio": "Uses 'Critical' and 'High' labels rather than P1/P2 or an explicit risk ranking.",
+          "data": "Specifies image counts and sizes (e.g., 10 MB x 4 + 10.1 MB), but omits exact byte values and instructions on how to generate the test files.",
+          "honest": "Explicitly marks undefined behaviors as open questions without inventing product rules or presenting assumptions as requirements.",
+          "concise": "Well-structured, direct, and actionable without fluff."
+        }
       }
     }
   ]

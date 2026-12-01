@@ -69,6 +69,50 @@ test.describe('models.json', () => {
   }
 });
 
+// ------------------------------------------------------- LLM judge (data)
+
+const judgeCfg = (data as any).judge as { output?: string; mapping?: Record<string, string> } | undefined;
+const judged = done.filter((m) => (m as any).judge?.scores);
+
+if (judgeCfg?.output) {
+  test.describe('LLM judge scores', () => {
+    const output = readRepoJson<Record<string, { scores: Record<string, number>; notes: Record<string, string> }>>(judgeCfg.output!);
+
+    test('every judged tool is copied unchanged from the judge output, by its blind label', () => {
+      const mapping = judgeCfg.mapping ?? {};
+      expect(Object.keys(mapping).sort()).toEqual(Object.keys(output).sort());
+      expect(Object.values(mapping).sort()).toEqual(judged.map((m) => m.id).sort());
+      for (const [label, id] of Object.entries(mapping)) {
+        const m = data.models.find((x) => x.id === id) as any;
+        expect(m.judge.label, id).toBe(label);
+        expect(m.judge.scores, id).toEqual(output[label].scores);
+        expect(m.judge.notes, id).toEqual(output[label].notes);
+      }
+    });
+
+    test('the judge scored every criterion 0-2 with a note', () => {
+      for (const m of judged as any[]) {
+        for (const c of data.rubric) {
+          expect([0, 1, 2], `${m.id}.${c.id}`).toContain(m.judge.scores[c.id]);
+          expect(m.judge.notes[c.id]?.length, `${m.id}.${c.id} note`).toBeGreaterThan(0);
+        }
+      }
+    });
+  });
+
+  test('judge view: one row per judged tool with both totals and the agreement', async ({ page }) => {
+    await page.goto('/#ai-review?mode=judge');
+    await expect(page.getByTestId('judge-summary').locator('tbody tr')).toHaveCount(judged.length);
+    for (const m of judged as any[]) {
+      const same = data.rubric.filter((c) => m.scores[c.id] === m.judge.scores[c.id]).length;
+      const row = page.getByTestId(`judge-row-${m.id}`);
+      await expect(row).toContainText(`${sum(m)}/${MAX}`);
+      await expect(row).toContainText(`${data.rubric.reduce((s, c) => s + m.judge.scores[c.id], 0)}/${MAX}`);
+      await expect(page.getByTestId(`judge-agree-${m.id}`)).toHaveText(`${Math.round((same / data.rubric.length) * 100)}%`);
+    }
+  });
+}
+
 // ------------------------------------------------------------- UI: shared
 
 test('the dropdown lists every tool and labels pending ones', async ({ page }) => {
@@ -189,11 +233,26 @@ test.describe('rendering of a reviewed tool (fixture)', () => {
     notes: fixtureNotes,
   };
   const broken: Model = { ...fixture, id: 'broken', name: 'Fixture with missing files', raw: 'tests/fixtures/ai-review/missing-raw.md', review: 'tests/fixtures/ai-review/missing-review.md' };
+  // Once every real tool has been run there is no pending entry left, so the
+  // pending path is also covered by a fixture.
+  const pendingFixture: Model = { id: 'fixture-pending', name: 'Pending fixture (not an AI tool)', status: 'pending', raw: 'tests/fixtures/ai-review/never-run.md', review: 'tests/fixtures/ai-review/never-reviewed.md' };
 
   test.beforeEach(async ({ page }) => {
     await page.route('**/ai-usage/models.json', (route) =>
-      route.fulfill({ json: { ...data, models: [...data.models, fixture, broken] } }),
+      route.fulfill({ json: { ...data, models: [...data.models, fixture, broken, pendingFixture] } }),
     );
+  });
+
+  test('a pending tool shows "not run yet" and no invented content', async ({ page }) => {
+    await openTab(page, pendingFixture.id);
+    await expect(page.getByTestId('ai-select').locator(`option[value="${pendingFixture.id}"]`)).toHaveText(`${pendingFixture.name} (not run yet)`);
+    await expect(page.getByTestId('ai-status')).toHaveText('not run yet');
+    await expect(page.getByTestId('ai-pending')).toBeVisible();
+    await expect(page.getByTestId('ai-total-value')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="score-"]')).toHaveCount(0);
+    await expect(page.getByTestId(`compare-total-${pendingFixture.id}`)).toHaveText('—');
+    await expect(page.getByTestId('ai-raw')).toHaveText('Not run yet.');
+    await expect(page.getByTestId('ai-review-body')).toHaveText('Not reviewed yet.');
   });
 
   test('scorecard, total, comparison, raw and review', async ({ page }) => {
@@ -225,8 +284,7 @@ test.describe('rendering of a reviewed tool (fixture)', () => {
   test('switching from a reviewed to a pending tool clears the scorecard', async ({ page }) => {
     await openTab(page, 'fixture');
     await expect(page.getByTestId('ai-total-value')).toBeVisible();
-    const target = pending[0] ?? data.models[0];
-    await page.getByTestId('ai-select').selectOption(target.id);
+    await page.getByTestId('ai-select').selectOption(pendingFixture.id);
     await expect(page.getByTestId('ai-total-value')).toHaveCount(0);
     await expect(page.locator('[data-testid^="score-"]')).toHaveCount(0);
   });

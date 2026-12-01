@@ -1,6 +1,6 @@
 # Review of the ChatGPT answer
 
-> **Draft review, prepared with Claude from the raw answer.** The author confirms or rewrites it before it counts as their review.
+> Drafted with Claude from the raw answer, then checked against the answer and confirmed by the author.
 
 ## What is strong
 
@@ -20,4 +20,4 @@
 
 ## Reflection
 
-ChatGPT produced the most complete and precise answer of the three: correct byte-level boundaries and the widest list of ambiguities. It did not invent an error message. Its weak points are length, a database check that cannot be run as written, and no check that the drop is visible to support. I would use it as a strong first draft, and cut and sharpen it before putting the cases into a test suite.
+ChatGPT produced the most complete and precise answer of the four: correct byte-level boundaries and the widest list of ambiguities. It did not invent an error message. Its weak points are length, a database check that cannot be run as written, and no check that the drop is visible to support. I would use it as a strong first draft, and cut and sharpen it before putting the cases into a test suite.

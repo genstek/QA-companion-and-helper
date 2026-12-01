@@ -10,7 +10,7 @@ author: "Gennady Glukhov"
 
 The answer follows the four parts of the assignment in the same order and numbering (1.1 to 4.2). Where the story or the bug report leaves a gap, I state the assumption I made and move on, and I list the gap as a question rather than guessing silently.
 
-**In short.** The biggest risk in this feature is content that disappears without anyone noticing: images over the 50 MB limit are dropped silently, and the production bug in Part 3 shows that an upload can look finished while no item was created. Most of my questions, the order of my test cases and my Go/No-Go recommendation come back to that one problem.
+The biggest risk in this feature is lost content that nobody notices. Images over the 50 MB limit are dropped silently, and the production bug in Part 3 shows that an upload can look finished while no item was created. Most of my questions, the order of my test cases and my Go/No-Go recommendation are based on this problem.
 
 **Questions I would ask you about the assignment.** I made an assumption for each and moved on, but I would rather check:
 
@@ -65,9 +65,9 @@ Ten risks, ordered from highest to lowest. For each one: what could go wrong, th
 | R1     | **Silent image drop above 50 MB.** Images past the limit disappear with no message. Unclear which image is "first" (document order or extraction order), what happens to the image that crosses the limit, whether smaller images after it are still taken, and whether the size is measured before or after compression. A field can end up text-only, which then clashes with the text + image rule. | The CM publishes an article that is missing a diagram or a step screenshot and has no reason to check. Agents then follow an incomplete procedure. Silent data loss also makes users trust the feature less. | Boundary files at 49,999,999 / 50,000,000 / 50,000,001 bytes, one image that is larger than 50 MB on its own, and a file whose 5th image crosses the limit and is followed by a small 6th image (TC-05). Check which images reach the item and that the item is still created. Recommend a visible warning ("3 images were not imported") and a log entry with the names of the dropped images. |
 | R2     | **Text + image rule contradicts real documents.** Read literally, documents without images, or fields that lost their images to the 50 MB rule, are invalid. A section that holds only an image (a diagram with no caption) or a standalone GIF upload has no valid target.                                                                                                                            | Either the whole item fails to create, or images are dropped or moved without notice. Both look like the Part 3 symptom from the user side.                                                                  | TC-06 (image-only section) and TC-08 (standalone GIF). Get the rule rewritten as "an image may not be placed in a field that has no text" and test the agreed behavior.                                                                                                                                                                                                                         |
 | R3     | **Description limit with CJK, emoji and RTL.** The rule mixes characters and words. Counting can differ between the React counter, the API and the database (UTF-16 units, bytes, code points, graphemes). If the MySQL column is utf8 and not utf8mb4, emoji and some CJK characters are corrupted or the save fails.                                                                                 | CMs in some languages get a shorter or longer field than others, or see a counter that says 240 while the server rejects the save. Corrupted text is also passed to the AI as context.                       | TC-01 and TC-02: 249/250/251 characters in English, Chinese, Hebrew and emoji, typed and pasted, plus the same values sent straight to the API. Compare the stored value in MySQL with the input byte for byte.                                                                                                                                                                                 |
-| R4     | **Wrong image placement or wrong field matching by the AI.** The model can put an image in the wrong position in an HTML field, assign it to the wrong Upload field, duplicate it, or invent a caption. Output is non-deterministic, so one passing run proves little.                                                                                                                                 | Wrong diagrams in the knowledge base, which agents rely on with customers. Hard to notice in review.                                                                                                         | A fixed golden set of 10 to 20 documents with known expected placement, each run 3 to 5 times. Measure the share of correctly placed images against a threshold the PM agrees on. TC-03, TC-04.                                                                                                                                                                                                 |
+| R4     | **Wrong image placement or wrong field matching by the AI.** The model can put an image in the wrong position in an HTML field, assign it to the wrong Upload field, duplicate it, or invent a caption. Output is non-deterministic, so one passing run is not enough.                                                                                                                                 | Wrong diagrams in the knowledge base, which agents rely on with customers. Hard to notice in review.                                                                                                         | A fixed golden set of 10 to 20 documents with known expected placement, each run 3 to 5 times. Measure the share of correctly placed images against a threshold the PM agrees on. TC-03, TC-04.                                                                                                                                                                                                 |
 | R5     | **Backward compatibility and template scoping.** The "T\_" check may be case-sensitive or not, may match T\_ in the middle of the identifier, and may behave oddly when a template is renamed to or from T\_. Existing T\_ templates have no descriptions, and items created before the feature might be re-processed.                                                                                 | Standard templates suddenly start pulling images (regression for every customer), or customized templates silently do not get the feature.                                                                   | TC-10: same document through a standard template, a t\_ template and a T\_ template without descriptions. Compare the result to the pre-release behavior, and check that existing items are unchanged.                                                                                                                                                                                          |
-| R6     | **Permissions bypass.** The rule is only "ITEM_CREATE or ITEM_UPDATE". A user with only ITEM_UPDATE may create items. Who can edit template descriptions is not defined. Hiding the button in the UI does not protect the API.                                                                                                                                                                         | Unauthorized item creation, or anyone able to change descriptions that steer the AI for the whole team.                                                                                                      | TC-11: users with none, one, or both permissions, through the UI and directly through the API with the user's token. Expect 403 and no row in PostgreSQL or MySQL.                                                                                                                                                                                                                              |
+| R6     | **Permissions bypass.** The rule is only "ITEM_CREATE or ITEM_UPDATE". A user with only ITEM_UPDATE may create items. Who can edit template descriptions is not defined. Hiding the button in the UI does not protect the API.                                                                                                                                                                         | Unauthorized item creation, or anyone able to change descriptions that steer the AI for the whole team.                                                                                                      | TC-11: users with none, one or both permissions, through the UI and directly through the API with the user's token. Expect 403 and no row in PostgreSQL or MySQL.                                                                                                                                                                                                                               |
 | R7     | **Data sent to OpenAI.** Documents and images may contain customer PII, screenshots with personal data, or internal material. Field descriptions are injected into the prompt, and text inside the document can carry instructions ("ignore the template and...").                                                                                                                                     | Privacy and contract breach (data residency, retention), and prompt injection that writes unwanted content into items.                                                                                       | Confirm with the PM and security what is sent and under which agreement. Run a document containing an instruction-like sentence and check that it is treated as content. Out of scope for full coverage, but raised as a release question.                                                                                                                                                      |
 | R8     | **Performance and timeouts with large files.** A 49 MB document with 40 images means large payloads to OpenAI, more tokens, rate limits, and big messages between services. The Part 3 log shows a 30 s acknowledgement timeout between services.                                                                                                                                                      | Slow or failed uploads under load, higher OpenAI cost, and memory pressure on the services that pass images along.                                                                                           | Measure processing time for 1 MB, 20 MB and 49 MB documents, and 5 parallel uploads of the largest file. Watch for timeouts and memory growth (with DevOps).                                                                                                                                                                                                                                    |
 | R9     | **Format-specific behavior is inconsistent.** PPTX is missing, DOCX/XLSX/PPTX GIF handling is undefined, XLSX floating images are undefined, and PDF has no "original position" in a text flow (layout is coordinates, columns and headers).                                                                                                                                                           | Different results for the same content depending on the file type, and support tickets that QA cannot classify as bug or expected.                                                                           | One small matrix: the same content saved as DOCX, PDF, PPT(X), XLS(X). TC-07 for Excel, TC-08 for GIF. Get the PM to fill the gaps in a single table.                                                                                                                                                                                                                                           |
@@ -83,7 +83,7 @@ Five questions, the maximum allowed. I picked the ones that change what I test o
 |--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
 | Q1     | What exactly is the rule for a field with images but no text, and for a source section that has only an image? Is the item still created, is the image moved or dropped, and should a text-only field still be valid?                                                                                     | As written the rule either blocks every document without images or silently loses images, so I cannot write a pass/fail result until it is defined. |
 | Q2     | For the 50 MB limit: is it 50,000,000 bytes or 50 MiB? Which images count as "first" (document order?), and what happens to smaller images after the one that crosses the limit? Is the size measured before or after conversion? And can we show the user a warning instead of dropping images silently? | This decides the expected result of the most important negative test and whether silent data loss ships at all.                                     |
-| Q3     | How is the 250 limit counted (characters, bytes, or words for CJK), when will the other team decide, and which languages are "already supported", including Korean, Traditional Chinese and Hebrew?                                                                                                       | Without this the limit is not testable for a large share of users, and if it is decided after release the stored data may already be wrong.         |
+| Q3     | How is the 250 limit counted (characters, bytes or words for CJK), when will the other team decide, and which languages are "already supported", including Korean, Traditional Chinese and Hebrew?                                                                                                        | Without this the limit is not testable for a large share of users, and if it is decided after release the stored data may already be wrong.         |
 | Q4     | What accuracy do we need for image placement and Upload-field matching, measured how, and on which document set?                                                                                                                                                                                          | AI output is non-deterministic, so without an agreed threshold and golden set "correct placement" cannot pass or fail.                              |
 | Q5     | Can a user with only ITEM_UPDATE create a new item through upload, and which permission is needed to edit template field descriptions?                                                                                                                                                                    | Permissions are a security boundary, and I need the intended matrix to write the negative tests for both UI and API.                                |
 
@@ -91,21 +91,21 @@ Questions that can wait and should not block testing: the PPTX omission, GIF han
 
 ## 1.3 What Would You Automate?
 
-My rule: automate what is deterministic and will run on every build; keep manual what needs human judgment or is a one-time check. For AI output, automation checks structure (how many images, in which field, in what order relative to known text markers), never exact wording.
+My rule: I automate checks that are deterministic and run on every build. Checks that need human judgment, or run only once, stay manual. For AI output, automation checks structure (how many images, in which field, in what order relative to known text markers), never exact wording.
 
-| **Scenario**                                                                        | **Decision**                              | **Rationale**                                                                                                                                           |
-|-------------------------------------------------------------------------------------|-------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 250-character limit (Latin, CJK, emoji, Hebrew) in UI and API                       | Automate                                  | Pure boundary logic, cheap to run, and an easy regression to break when the counter or column changes. Playwright for UI, API test for the server side. |
-| Non-T\_ and t\_ templates stay text-only                                            | Automate                                  | Highest-value regression: if it breaks, every customer is affected. The check is deterministic (number of images in the item must be 0).                |
-| Permission matrix (UI hidden, API 403, no DB rows)                                  | Automate                                  | Deterministic and security related. API tests with tokens of each user type.                                                                            |
-| 50 MB boundary files (which images survive, item still created)                     | Automate                                  | Fixed test files, deterministic rule. Assert image count and file names or hashes in the item, not visual layout.                                       |
-| End-to-end consistency: every PostgreSQL result with status ok has an item in MySQL | Automate                                  | Directly covers the Part 3 failure. Runs after every regression run as a SQL check.                                                                     |
-| Image presence and order in HTML field (golden set)                                 | Automate, partly                          | Assert count of \<img\> tags and their order between known text markers. Run each document 3 times and fail on less than the agreed accuracy.           |
-| Upload-field matching quality, captions, visual layout                              | Manual                                    | Needs judgment about whether the image "belongs" in a field. Reviewed on the golden set before release and on a sample after model or prompt changes.   |
-| Hebrew/RTL layout and mobile rendering                                              | Manual                                    | Visual and low frequency. Screenshot comparisons are brittle for RTL and mobile.                                                                        |
-| GIF first frame, Excel limitations                                                  | Manual once, then automate the cheap part | Check once by eye. After that an automated test can assert "one static image, frame count 1" and "0 images from XLSX".                                  |
-| Large-file performance and parallel uploads                                         | Manual / scheduled                        | Expensive (OpenAI cost and time). Run before release and after infrastructure changes, not on every build.                                              |
-| Privacy and prompt-injection checks                                                 | Manual                                    | Exploratory by nature and needs security input.                                                                                                         |
+| **Scenario**                                                                        | **Decision**                              | **Rationale**                                                                                                                                                |
+|-------------------------------------------------------------------------------------|-------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 250-character limit (Latin, CJK, emoji, Hebrew) in UI and API                       | Automate                                  | Pure boundary logic and cheap to run. This check also breaks easily when the counter or the column changes. Playwright for UI, API test for the server side. |
+| Non-T\_ and t\_ templates stay text-only                                            | Automate                                  | Highest-value regression: if it breaks, every customer is affected. The check is deterministic (number of images in the item must be 0).                     |
+| Permission matrix (UI hidden, API 403, no DB rows)                                  | Automate                                  | Deterministic and security related. API tests with tokens of each user type.                                                                                 |
+| 50 MB boundary files (which images survive, item still created)                     | Automate                                  | Fixed test files, deterministic rule. Assert image count and file names or hashes in the item, not visual layout.                                            |
+| End-to-end consistency: every PostgreSQL result with status ok has an item in MySQL | Automate                                  | Directly covers the Part 3 failure. Runs after every regression run as a SQL check.                                                                          |
+| Image presence and order in HTML field (golden set)                                 | Automate, partly                          | Assert count of \<img\> tags and their order between known text markers. Run each document 3 times and fail on less than the agreed accuracy.                |
+| Upload-field matching quality, captions, visual layout                              | Manual                                    | Needs judgment about whether the image "belongs" in a field. Reviewed on the golden set before release and on a sample after model or prompt changes.        |
+| Hebrew/RTL layout and mobile rendering                                              | Manual                                    | Visual and low frequency. Screenshot comparisons are brittle for RTL and mobile.                                                                             |
+| GIF first frame, Excel limitations                                                  | Manual once, then automate the cheap part | Check once by eye. After that an automated test can assert "one static image, frame count 1" and "0 images from XLSX".                                       |
+| Large-file performance and parallel uploads                                         | Manual / scheduled                        | Expensive (OpenAI cost and time). Run before release and after infrastructure changes, not on every build.                                                   |
+| Privacy and prompt-injection checks                                                 | Manual                                    | Exploratory by nature and needs security input.                                                                                                              |
 
 # Part 2. Test Case Design
 
@@ -118,7 +118,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 | 1        | The item is created and nothing is lost silently (50 MB drop, text + image rule, completion signal) | Silent data loss is the worst failure: the user believes the item is complete. The production bug in Part 3 shows this already happens. |
 | 2        | Backward compatibility of standard and non-T\_ templates                                            | Largest impact. A scoping mistake changes items for every customer, not only those using customized templates.                          |
 | 3        | Image placement in HTML fields and matching to Upload fields                                        | This is the value the feature promises, and it is the least predictable part because the AI decides.                                    |
-| 4        | Permissions on upload and template descriptions (UI and API)                                        | Security boundary. A hidden button is not access control.                                                                               |
+| 4        | Permissions on upload and template descriptions (UI and API)                                        | Security boundary. The API must check permissions too, not only the UI.                                                                 |
 | 5        | Multi-language: description limit (CJK, emoji) and RTL documents                                    | Affects whole customer groups at once, and Hebrew is not in the story even though it is likely common for local customers.              |
 | 6        | Format-specific rules (Excel images, GIF)                                                           | Documented limitations. The risk is mostly a wrong promise to users, so a few targeted checks are enough.                               |
 
@@ -132,7 +132,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 
 - **Mobile.** One smoke pass on a phone browser for items created by TC-03 and TC-09. The feature is used by CMs on the web. The mobile surface only displays the result.
 
-- **Browsers.** Full runs in Chrome on desktop and a short smoke run in the other supported browsers. Layout differences between browsers are not where the risk of this feature is.
+- **Browsers.** Full runs in Chrome on desktop and a short smoke run in the other supported browsers. The risk of this feature is not in browser layout.
 
 - **AI quality at statistical scale.** I use a golden set of 10 to 20 documents with repeated runs. A large accuracy benchmark belongs to the AI team and the PM threshold (Q4).
 
@@ -148,7 +148,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 
 - **Users:** cm_full (ITEM_CREATE + ITEM_UPDATE), cm_create (ITEM_CREATE only), cm_update (ITEM_UPDATE only), cm_none (neither, can log in and view).
 
-- **Templates:** T_QA_Procedure with Title (text), Procedure body (HTML Editor) and Attachments (Upload); T_QA_Device with Description (HTML Editor), Product photo (Upload) and Wiring diagram (Upload); standard template STD_FAQ; t_procedure (lower case); X_T_Procedure (T\_ not at the start); T_Legacy created before the release with no descriptions.
+- **Templates:** T_QA_Procedure with Title (text), Procedure body (HTML Editor) and Attachments (Upload). T_QA_Device with Description (HTML Editor), Product photo (Upload) and Wiring diagram (Upload). Also the standard template STD_FAQ, t_procedure (lower case), X_T_Procedure (T\_ not at the start) and T_Legacy, created before the release with no descriptions.
 
 - **Test files** are stored in the test repository under /qa-data/doc-to-item/ with their image hashes. Image sizes are measured as stored inside the file (for DOCX, the files in word/media).
 
@@ -163,7 +163,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-01 Field description limit: 249 / 250 / 251 characters (Latin, UI and API)</strong></th>
+<th colspan="2"><strong>TC-01. Field description limit: 249 / 250 / 251 characters (Latin, UI and API)</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -192,7 +192,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Step 2: counter shows 249/250. Step 3: 250/250, Save enabled. Step 4: "Z" is not entered, or an inline message "Maximum 250 characters" appears and Save is disabled. Step 5: the field holds the first 250 characters or shows the same message; it never holds 260. Step 6: after reload the description equals S250 exactly. Step 7: HTTP 400 with a validation error naming the field; the stored description is still S250. Step 8: CHAR_LENGTH = 250 and the value equals S250.</td>
+<td>Step 2: counter shows 249/250. Step 3: 250/250, Save enabled. Step 4: "Z" is not entered, or an inline message "Maximum 250 characters" appears and Save is disabled. Step 5: the field holds the first 250 characters or shows the same message. It never holds 260. Step 6: after reload the description equals S250 exactly. Step 7: HTTP 400 with a validation error naming the field, and the stored description is still S250. Step 8: CHAR_LENGTH = 250 and the value equals S250.</td>
 </tr>
 </tbody>
 </table>
@@ -204,7 +204,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-02 Field description limit with Chinese, Japanese, Hebrew and emoji</strong></th>
+<th colspan="2"><strong>TC-02. Field description limit with Chinese, Japanese, Hebrew and emoji</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -218,7 +218,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Test data</strong></td>
-<td>Four 250-character strings and their 251-character versions: (a) "知" x 250 (Simplified Chinese); (b) "あ" x 250 (Japanese); (c) Hebrew sentence "שלב ראשון: נתקו את הכבל" repeated and cut to 250 characters, spaces included; (d) "😀" x 250 (4 bytes each in UTF-8, 2 units in UTF-16).</td>
+<td>Four 250-character strings and their 251-character versions: (a) "知" x 250 (Simplified Chinese), (b) "あ" x 250 (Japanese), (c) the Hebrew sentence "שלב ראשון: נתקו את הכבל" repeated and cut to 250 characters (spaces included) and (d) "😀" x 250 (4 bytes each in UTF-8, 2 units in UTF-16).</td>
 </tr>
 <tr class="even">
 <td><strong>Steps</strong></td>
@@ -229,7 +229,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Step 1: counter shows 250/250 for all four strings, Save succeeds, and after reload the text is identical (no "?" or empty boxes, Hebrew still right-to-left). Step 2: blocked with the same message as TC-01. Step 3: HTTP 400 for all four. Step 4: CHAR_LENGTH = 250 for all four; LENGTH is 750 for (a) and (b) and 1000 for (d); HEX equals the source. If (d) is stored as "????" or rejected, the column is not utf8mb4: log as a bug.</td>
+<td>Step 1: counter shows 250/250 for all four strings, Save succeeds, and after reload the text is identical (no "?" or empty boxes, Hebrew still right-to-left). Step 2: blocked with the same message as TC-01. Step 3: HTTP 400 for all four. Step 4: CHAR_LENGTH = 250 for all four. LENGTH is 750 for (a) and (b) and 1000 for (d). HEX equals the source. If (d) is stored as "????" or rejected, the column is not utf8mb4: log as a bug.</td>
 </tr>
 </tbody>
 </table>
@@ -241,7 +241,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-03 HTML Editor field: images embedded at their original position (DOCX)</strong></th>
+<th colspan="2"><strong>TC-03. HTML Editor field: images embedded at their original position (DOCX)</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -279,7 +279,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-04 Upload fields: image matched to the right field by name and description</strong></th>
+<th colspan="2"><strong>TC-04. Upload fields: image matched to the right field by name and description</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -289,7 +289,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="even">
 <td><strong>Preconditions</strong></td>
-<td>Logged in as cm_full. T_QA_Device descriptions: Product photo = "Photo of the device itself, e.g. front view of the router on a plain background"; Wiring diagram = "Line drawing of cable connections, e.g. which port goes to the wall socket".</td>
+<td>Logged in as cm_full. T_QA_Device descriptions: Product photo = "Photo of the device itself, e.g. front view of the router on a plain background". Wiring diagram = "Line drawing of cable connections, e.g. which port goes to the wall socket".</td>
 </tr>
 <tr class="odd">
 <td><strong>Test data</strong></td>
@@ -317,7 +317,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-05 Total images above 50 MB: which images are kept, item still created</strong></th>
+<th colspan="2"><strong>TC-05. Total images above 50 MB: which images are kept, item still created</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -344,7 +344,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>tc05_over: item created. Images 1 to 4 present in order, image 5 absent, image 6 absent (per A2; if image 6 is present, record it and raise it as a spec question, not a failure). All six SECTION texts present, with no broken image placeholder where images 5 and 6 were. No error message (as the story says); I log a separate improvement ticket asking for a warning. Log shows 6 images found and 4 processed. tc05_below and tc05_exact: both images present. tc05_above: image 1 present, image 2 absent. If both are present, the code most likely counts in MiB (52,428,800 bytes): record it and raise it under Q2. tc05_single: item created with both paragraphs and no image. tc05_docA and tc05_docB: each item has both of its images, so the limit is per document, not per session.</td>
+<td>tc05_over: item created. Images 1 to 4 present in order, image 5 absent, image 6 absent (per A2). If image 6 is present, I record it and raise it as a spec question, not a failure. All six SECTION texts present, with no broken image placeholder where images 5 and 6 were. No error message (as the story says). I log a separate improvement ticket asking for a warning. Log shows 6 images found and 4 processed. tc05_below and tc05_exact: both images present. tc05_above: image 1 present, image 2 absent. If both are present, the code most likely counts in MiB (52,428,800 bytes): record it and raise it under Q2. tc05_single: item created with both paragraphs and no image. tc05_docA and tc05_docB: each item has both of its images, so the limit is per document, not per session.</td>
 </tr>
 </tbody>
 </table>
@@ -356,7 +356,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-06 Text + image rule: section with only an image, and a document with no images</strong></th>
+<th colspan="2"><strong>TC-06. Text + image rule: section with only an image, and a document with no images</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -366,7 +366,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="even">
 <td><strong>Preconditions</strong></td>
-<td>Logged in as cm_full, template T_QA_Procedure. Expected result below follows my assumption; update after Q1.</td>
+<td>Logged in as cm_full, template T_QA_Procedure. The expected result below follows my assumption. I update it after Q1.</td>
 </tr>
 <tr class="odd">
 <td><strong>Test data</strong></td>
@@ -380,7 +380,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Step 1: item created with OVERVIEW and NOTES text and 0 images, no validation error. A text-only field must stay valid; if it is rejected, that is a bug in how the rule was implemented. Step 2: item created. Image D is in Procedure body after the OVERVIEW text, so no field holds an image without text. This is my default until Q1 is answered; if the PM decides such images are dropped, the expected result becomes "item created without image D". Never acceptable: spinner finishes with no item in MySQL (the Part 3 symptom).</td>
+<td>Step 1: item created with OVERVIEW and NOTES text and 0 images, no validation error. A text-only field must stay valid. If it is rejected, that is a bug in how the rule was implemented. Step 2: item created. Image D is in Procedure body after the OVERVIEW text, so no field holds an image without text. This is my default until Q1 is answered. If the PM decides such images are dropped, the expected result becomes "item created without image D". Never acceptable: spinner finishes with no item in MySQL (the Part 3 symptom).</td>
 </tr>
 </tbody>
 </table>
@@ -392,7 +392,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-07 Excel: inline image in .XLSX not extracted, floating image in .XLS placed below text</strong></th>
+<th colspan="2"><strong>TC-07. Excel: inline image in .XLSX not extracted, floating image in .XLS placed below text</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -406,7 +406,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Test data</strong></td>
-<td>tc07_inline.xlsx: A1 to A3 contain "ROW-1", "ROW-2", "ROW-3"; cell B2 holds an image placed in the cell (Insert &gt; Picture &gt; Place in Cell). tc07_floating.xls: A1 to A10 contain "LINE-1" to "LINE-10"; one floating picture positioned over rows 4 to 6.</td>
+<td>tc07_inline.xlsx: A1 to A3 contain "ROW-1", "ROW-2", "ROW-3", and cell B2 holds an image placed in the cell (Insert &gt; Picture &gt; Place in Cell). tc07_floating.xls: A1 to A10 contain "LINE-1" to "LINE-10", and one floating picture positioned over rows 4 to 6.</td>
 </tr>
 <tr class="even">
 <td><strong>Steps</strong></td>
@@ -427,7 +427,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-08 GIF: only the first frame is used (embedded and standalone)</strong></th>
+<th colspan="2"><strong>TC-08. GIF: only the first frame is used (embedded and standalone)</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -452,7 +452,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Expected result</strong></td>
-<td>Steps 1 and 2: item created, one static image after the ANIM-TEST text, red, frame count 1, no green or blue frame. Step 3: a lone GIF has no text, so by the literal text + image rule I expect a visible message that the file cannot be imported, and no item that holds only an image. This is my default until Q1 is answered; if the PM decides a GIF upload still creates an item, the expected result becomes "an item with the red frame and generated text". A completed spinner with no item is a failure.</td>
+<td>Steps 1 and 2: item created, one static image after the ANIM-TEST text, red, frame count 1, no green or blue frame. Step 3: a lone GIF has no text, so by the literal text + image rule I expect a visible message that the file cannot be imported, and no item that holds only an image. This is my default until Q1 is answered. If the PM decides a GIF upload still creates an item, the expected result becomes "an item with the red frame and generated text". A completed spinner with no item is a failure.</td>
 </tr>
 </tbody>
 </table>
@@ -464,7 +464,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-09 Hebrew (RTL) document with images</strong></th>
+<th colspan="2"><strong>TC-09. Hebrew (RTL) document with images</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -504,7 +504,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-10 Regression: standard and non-T_ templates stay text-only</strong></th>
+<th colspan="2"><strong>TC-10. Regression: standard and non-T_ templates stay text-only</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -541,7 +541,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-11 Permissions: no create or update rights, UI and direct API</strong></th>
+<th colspan="2"><strong>TC-11. Permissions: no create or update rights, UI and direct API</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -555,7 +555,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </tr>
 <tr class="odd">
 <td><strong>Test data</strong></td>
-<td>tc03_position.docx; description string "Permission test".</td>
+<td>tc03_position.docx and the description string "Permission test".</td>
 </tr>
 <tr class="even">
 <td><strong>Steps</strong></td>
@@ -579,7 +579,7 @@ My rule: automate what is deterministic and will run on every build; keep manual
 </colgroup>
 <thead>
 <tr class="header">
-<th colspan="2"><strong>TC-12 No "false success": completion shown only when the item exists</strong></th>
+<th colspan="2"><strong>TC-12. No "false success": completion shown only when the item exists</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -616,34 +616,34 @@ Every requirement in the story maps to at least one test case. Where coverage is
 | Requirement in the story                                               | Test cases          | Not covered, or note                                                 |
 |------------------------------------------------------------------------|---------------------|----------------------------------------------------------------------|
 | Content Managers with ITEM_CREATE or ITEM_UPDATE                       | TC-11               | Who may edit descriptions is open (Q5)                               |
-| Only T\_ templates get the feature; standard templates unchanged       | TC-10               | —                                                                    |
-| Field description: 250 characters, tooltip, CJK handling               | TC-01, TC-02        | CJK rule still open (Q3); tooltip checked once by eye                |
-| Source formats DOC, DOCX, PDF, XLS, XLSX, PPT, GIF                     | TC-03, TC-07, TC-08 | DOC, PDF and PPT in the smoke matrix (2.1); PPTX is not in the story |
-| Images at their original position in HTML Editor fields                | TC-03, TC-09        | —                                                                    |
+| Only T\_ templates get the feature, standard templates are unchanged   | TC-10               | Covered                                                              |
+| Field description: 250 characters, tooltip, CJK handling               | TC-01, TC-02        | CJK rule still open (Q3). Tooltip checked once by eye                |
+| Source formats DOC, DOCX, PDF, XLS, XLSX, PPT, GIF                     | TC-03, TC-07, TC-08 | DOC, PDF and PPT in the smoke matrix (2.1). PPTX is not in the story |
+| Images at their original position in HTML Editor fields                | TC-03, TC-09        | Covered                                                              |
 | Upload fields matched by field name and description                    | TC-04               | Accuracy threshold open (Q4)                                         |
-| Text plus at least one image; no image-only field                      | TC-06, TC-08        | Exact rule open (Q1)                                                 |
-| 50 MB total; first images kept; the rest dropped silently              | TC-05               | —                                                                    |
-| Excel: inline images not extracted; XLS floating images below the text | TC-07               | XLSX floating images not defined                                     |
-| GIF: first frame only; animation if feasible                           | TC-08               | Animation is not a requirement yet                                   |
+| Text plus at least one image, no image-only field                      | TC-06, TC-08        | Exact rule open (Q1)                                                 |
+| 50 MB total, first images kept, the rest dropped silently              | TC-05               | Covered                                                              |
+| Excel: inline images not extracted, XLS floating images below the text | TC-07               | XLSX floating images not defined                                     |
+| GIF: first frame only, animation if feasible                           | TC-08               | Animation is not a requirement yet                                   |
 | All supported languages                                                | TC-02, TC-09        | Three scripts, not every language (2.1)                              |
-| Existing items and templates are not changed                           | TC-10               | —                                                                    |
-| The item really exists when the upload looks finished (Part 3)         | TC-12               | —                                                                    |
+| Existing items and templates are not changed                           | TC-10               | Covered                                                              |
+| The item really exists when the upload looks finished (Part 3)         | TC-12               | Covered                                                              |
 
 I would call the feature ready for release when:
 
-- every P1 case passes on the release candidate, or each failure has a written decision from the PM and the dev lead;
+- Every P1 case passes on the release candidate, or each failure has a written decision from the PM and the dev lead.
 
-- no open bug loses content, lets a user act without permission, or shows success without an item;
+- No open bug loses content, lets a user act without permission, or shows success without an item.
 
-- every assumption I used as an expected result (A1, A2 and the answers to Q1 to Q3) is confirmed. Cases that depend on an open answer are marked blocked, not passed.
+- Every assumption I used as an expected result (A1, A2 and the answers to Q1 to Q3) is confirmed. Cases that depend on an open answer are marked blocked, not passed.
 
 # Part 3. Technical Investigation
 
-First, my reading of the architecture: the upload goes Web UI \> API Gateway \> Document Processing (Python, calls OpenAI, writes to PostgreSQL) \> Item Service (Java monolith, writes the item to MySQL). Notification Service tells the UI that the job is done. So "the spinner stopped" and "the item exists" are two separate facts produced by two separate services. The bug is in the gap between these two facts.
+First, my reading of the architecture: the upload goes Web UI \> API Gateway \> Document Processing (Python, calls OpenAI, writes to PostgreSQL) \> Item Service (Java monolith, writes the item to MySQL). Notification Service tells the UI that the job is done. So "the spinner stopped" and "the item exists" come from two different services. The bug is between these two steps.
 
 ## Question 1. First steps
 
-One thing to clear up before anything else: the report arrives on Monday morning, but the log DevOps shares later is dated 2026-06-10, which is a Wednesday, and has no time zone. So I do not assume the log belongs to the reported failures. I first get exact times and request IDs from the users, then match logs to them.
+First, a date problem. The report arrives on Monday morning, but the log DevOps shares later is dated 2026-06-10, which is a Wednesday, and has no time zone. So I do not assume the log belongs to the reported failures. I first get exact times and request IDs from the users, then match logs to them.
 
 1.  **Collect facts from the three reporters (and support) while they still remember.** For each failed upload: date and time with time zone, user, template, file name, type and size, number of images, browser, and whether the second upload worked. Ask for the request ID if the UI or network tab shows one, and keep the files if the customer allows it. I also check what was deployed recently and whether more tickets came in, to size the impact. I log the bug in Jira with severity High and tell my lead, because "item never created" can mean lost work.
 
@@ -651,7 +651,7 @@ One thing to clear up before anything else: the report arrives on Monday morning
 
 3.  **Try to reproduce in QA/Staging with the same conditions.** Same template type, a file with a similar format, size and image count, several attempts in a row (a 30% failure needs about 10 tries to show up), and parallel uploads. After each attempt I check the database, not only the UI: is there a result in PostgreSQL, is there an item in MySQL.
 
-**Why this order:** evidence is lost first. Users forget details, and logs rotate or are pruned, especially from pods that restart. Without exact times and request IDs, a log search across several services is guesswork. Reproduction comes last because, without knowing the conditions (file size, image count, time of day), it is a random attempt, and as Q3 shows it can pass every time in QA and prove nothing.
+**Why this order:** evidence is lost first. Users forget details, and logs rotate or are pruned, especially from pods that restart. Without exact times and request IDs, a log search across several services is only a guess. Reproduction comes last because, without knowing the conditions (file size, image count, time of day), it is a random attempt, and as Q3 shows it can pass every time in QA and prove nothing.
 
 ## Question 2. Reading Kubernetes logs
 
@@ -681,11 +681,11 @@ Two more things in this log:
 
 - **The missing acknowledgement is only a WARN.** No retry, no ERROR, no status change in PostgreSQL, no message to the user. That explains why the UI looks successful: the system treats a lost handoff as a warning. Even after the crashing pod is fixed, this is a separate defect, because any future Item Service outage will again lose items silently.
 
-**Which service to investigate next, and why.** Item Service (the monolith), because it is the receiver that went silent. It either never got the event, got it and crashed before saving, or saved the item but the acknowledgement was lost. Second in line: Notification Service, to learn what triggers "done" in the UI. If it reacts to the PostgreSQL write and not to the item being created, that is why users see success.
+**Which service to investigate next, and why.** Item Service (the monolith), because it is the receiver that went silent. It either never got the event, got it and crashed before saving, or saved the item but the acknowledgement was lost. After that, Notification Service, to learn what triggers "done" in the UI. If it reacts to the PostgreSQL write and not to the item being created, that is why users see success.
 
 **What I would ask DevOps to pull next, and what I look for:**
 
-- **Item Service logs from both pods for 09:14:00 to 09:15:00,** including the logs of the previous (crashed) container of the restarting pod, searched for a1b2c3. Patterns: does a1b2c3 appear at all (was the event received, and by which pod); a stack trace or OutOfMemoryError right after it; JVM or Spring startup lines in that window (meaning the pod restarted mid-request); MySQL errors such as lock wait timeout, too many connections, "Data too long" or "Incorrect string value" (charset).
+- **Item Service logs from both pods for 09:14:00 to 09:15:00,** including the logs of the previous (crashed) container of the restarting pod, searched for a1b2c3. I look for four patterns. Does a1b2c3 appear at all (was the event received, and by which pod)? Is there a stack trace or OutOfMemoryError right after it? Are there JVM or Spring startup lines in that window (the pod restarted in the middle of the request)? Are there MySQL errors such as lock wait timeout, too many connections, "Data too long" or "Incorrect string value" (charset)?
 
 - **Pod events and restart times** for item-service around 09:14 (restart, OOMKilled, readiness failures), to line them up with the WARN at 09:14:38.
 
@@ -724,7 +724,7 @@ No row means the item was never created and the event was lost or the transactio
 
 **Differences between Production and QA that could explain it:**
 
-- **Replicas and pod health.** Production runs two item-service pods and one of them is crashing (Q4). QA most likely runs one healthy pod, so there is nothing to lose the event.
+- **Replicas and pod health.** Production runs two item-service pods and one of them is crashing (Q4). QA most likely runs one healthy pod, so no pod can lose the event.
 
 - **Real files.** Production users upload documents like the 14-image, 38 MB one. QA testers usually upload small files. Large payloads drive memory use in a Java service.
 
@@ -801,7 +801,7 @@ If Item Service does not store the request ID, I match on user and a time window
 
 **CrashLoopBackOff in plain terms.** The container starts, crashes, Kubernetes restarts it, and it crashes again. After each crash Kubernetes waits longer before the next restart (10 s, 20 s, 40 s and so on, up to 5 minutes). It means "this keeps failing, a restart does not fix it".
 
-**Why 14 restarts matters.** It is not a one-off: the pod has failed 14 times, while all other pods have 0. It also says something about the pattern. If the pod crashed immediately on every start, the back-off would cap at 5 minutes and over 3 days we would see hundreds of restarts. Fourteen in 3 days means it usually runs for hours and then crashes, about every 5 hours on average. That fits an intermittent bug: the pod serves requests normally and dies under some condition, for example a heavy document or memory that slowly builds up.
+**Why 14 restarts matters.** It is not a single failure: the pod has failed 14 times, while all other pods have 0. It also says something about the pattern. If the pod crashed immediately on every start, the back-off would cap at 5 minutes and over 3 days we would see hundreds of restarts. Fourteen in 3 days means it usually runs for hours and then crashes, about every 5 hours on average. That fits an intermittent bug: the pod serves requests normally and dies under some condition, for example a heavy document or memory that slowly builds up.
 
 **How this connects to the 30% failure rate.** The simple reading is "two pods, one broken, so about half of the requests fail", but this does not fully explain it:
 
@@ -811,11 +811,11 @@ If Item Service does not store the request ID, I match on user and a time window
 
 - Traffic can still reach it in a few other ways. The readiness probe may pass too early, for example because it only checks that the port is open. The probe may be missing. A client may keep a connection open to that pod. Or a queue consumer may take a message and die before confirming it, with no redelivery.
 
-- So the numbers do not add up by crashes alone. A crash about every 5 hours can lose only the requests in flight at that moment, far below 30%. For 30%, the bad pod, which gets about half the traffic, must lose about 60% of the events it receives. So it must be getting events while it cannot process them, for one of the reasons above. That is why the probe configuration and the delivery path are on my list below. If the crash is triggered by large documents, the rate will also be higher for large uploads.
+- So crashes alone do not explain the numbers. A crash about every 5 hours can lose only the requests in flight at that moment, far below 30%. For 30%, the bad pod, which gets about half the traffic, must lose about 60% of the events it receives. So it must be getting events while it cannot process them, for one of the reasons above. That is why the probe configuration and the delivery path are on my list below. If the crash is triggered by large documents, the rate will also be higher for large uploads.
 
 - The 30% figure is also only an estimate from three users. The WARN count and the orphan query from Q3 give the real number.
 
-**What I would ask DevOps for, for the crashing pod.** I don't know yet why the pod crashes, and I won't guess. Here is how I'd find out. I do not run these commands myself; I ask DevOps for the outputs and read them.
+**What I would ask DevOps for, for the crashing pod.** I do not know yet why the pod crashes, and I will not guess. Here is how I would find out. I do not run these commands myself. I ask DevOps for the outputs and read them.
 
 - **Pod description** (kubectl describe pod): Last State, Reason (OOMKilled or Error), exit code (137 usually means killed for memory, 1 means an application error), and the Events list (probe failures, back-off, scheduling).
 
@@ -849,8 +849,8 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 <tr class="header">
 <th><p><strong>Subject: Go/No-Go input for tomorrow's hotfix | Bug: item not created after upload (Production)</strong></p>
 <p><strong>Status:</strong> Confirmed in Production, partly explained, not fixed yet.</p>
-<p><strong>What we know:</strong> Document Processing finishes OK and saves the result to PostgreSQL. The completion event to Item Service gets no acknowledgement within 30 s, so the item is never created in MySQL, while the UI shows success. One of the two item-service pods (pq3ws) is in CrashLoopBackOff, with 14 restarts in 3 days; the other pod is healthy. Document Processing only logs a WARN when the ack is missing: no retry, no error to the user.</p>
-<p><strong>Impact:</strong> About 30% of uploads according to users; the exact number comes from the PostgreSQL vs MySQL comparison (ready tomorrow morning). Users lose the upload silently and must upload again. The AI results are still in PostgreSQL, so the affected items can likely be recovered.</p>
+<p><strong>What we know:</strong> Document Processing finishes OK and saves the result to PostgreSQL. The completion event to Item Service gets no acknowledgement within 30 s, so the item is never created in MySQL, while the UI shows success. One of the two item-service pods (pq3ws) is in CrashLoopBackOff, with 14 restarts in 3 days. The other pod is healthy. Document Processing only logs a WARN when the ack is missing: no retry, no error to the user.</p>
+<p><strong>Impact:</strong> About 30% of uploads according to users. The exact number comes from the PostgreSQL vs MySQL comparison (ready tomorrow morning). Users lose the upload silently and must upload again. The AI results are still in PostgreSQL, so the affected items can likely be recovered.</p>
 <p><strong>Still unknown:</strong> Why the pod crashes (waiting for the exit reason and memory graphs from DevOps), and why the crashing pod still receives events.</p>
 <p><strong>Recommendation:</strong></p>
 <p><strong>GO</strong> if all four of these are true:</p>
@@ -860,7 +860,7 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 <p>4. It is followed by 24 hours of monitoring, with the restart count, the "No acknowledgement" WARN count and the orphan query all at 0.</p>
 <p><strong>NO-GO</strong> for this bug if the hotfix does not address the crash, was not tested in Staging under these conditions, or only restarts the pod. We should not report the issue as solved in that case. If the hotfix also carries other urgent fixes, they can ship, but this bug stays open.</p>
 <p>Separately, a follow-up fix is needed: Document Processing must retry or report an error when Item Service does not acknowledge, so the UI can never show success without an item.</p>
-<p><strong>Right now, without a release:</strong> DevOps removes or replaces the crashing pod (or adds a replica) and sets an alert on the restart count and the WARN line. Support asks CMs to check whether the item exists before they upload again, so we do not create duplicates. Dev prepares the list of affected uploads from the orphan query; an event is re-sent only after checking that no item exists for it.</p>
+<p><strong>Right now, without a release:</strong> DevOps removes or replaces the crashing pod (or adds a replica) and sets an alert on the restart count and the WARN line. Support asks CMs to check whether the item exists before they upload again, so we do not create duplicates. Dev prepares the list of affected uploads from the orphan query. An event is re-sent only after checking that no item exists for it.</p>
 <p><strong>Next update:</strong> tomorrow at 09:00 (Israel time), or earlier if the crash cause is found.</p>
 <p>Gennady, QA</p></th>
 </tr>
@@ -875,7 +875,7 @@ The main point in this question: the bug is confirmed but not fixed, and I am as
 
 **Scenario chosen:** the 50 MB total image limit with silent drop (my TC-05). I picked it because it has the most hidden ambiguity, so it shows whether the AI reads the requirement critically or only repeats it.
 
-I sent this prompt, unchanged, to ChatGPT, Claude and Grok, each in a new chat. Below is Grok's answer in full, because it is short enough to quote here. The ChatGPT and Claude answers, with a side-by-side comparison, are in the companion repository.
+I sent this prompt to ChatGPT, Claude, DeepSeek and Grok, each in a new chat. Below is Grok's answer in full, because it is short enough to quote here. The other three answers, with a side-by-side comparison and notes on how each run went, are in the companion repository.
 
 ### 1. The exact prompt I used
 
@@ -986,20 +986,20 @@ I sent this prompt, unchanged, to ChatGPT, Claude and Grok, each in a new chat. 
 
 The AI listed assumptions, but they were not always clear in the expected results. I added the assumption about document order and stop-at-first-overflow directly into the expected results of the boundary cases so another tester can check them without asking me.
 
-In the cases with a single big image and with a field that becomes text-only, the AI left only “open question”. I added a note that the tester should write down the real result and check that the system does not crash or invent text. This way the test can still be run.
+In the cases with a single big image and with a field that becomes text-only, the AI left only "open question". I added a note that the tester should write down the real result and check that the system does not crash or invent text. This way the test can still be run.
 
 The database check was too general. I wrote exactly what to look for: one result with status ok in PostgreSQL, one item in MySQL, and the correct image labels present or absent.
 
-Some expected results only said “no error is shown”. I added that the item must exist after reload by its ID and that the correct images must be there. This is important because the spinner can disappear even if the item was not saved.
+Some expected results only said "no error is shown". I added that the item must exist after reload by its ID and that the correct images must be there. This is important because the spinner can disappear even if the item was not saved.
 
 The AI did not connect the 50 MB drop with the rule that a field must have both text and an image. I pointed this out in the case where dropping the last image can leave a field with only text.
 
 ### 4. Reflection
 
-The AI gave a good starting point. It covered the main boundaries (under, at, and over 50 MB) and the case with a smaller image after the limit. It did not invent an error message, which is correct. It was weaker on checking that the item is really saved and on the conflict with the text-plus-image rule. I would use it to get the first version of test cases quickly, but I always check and rewrite the expected results myself before using them.
+The AI gave a good starting point. It covered the main boundaries (under, at and over 50 MB) and the case with a smaller image after the limit. It did not invent an error message, which is correct. It was weaker on checking that the item is really saved and on the conflict with the text-plus-image rule. I would use it to get the first version of test cases quickly, but I always check and rewrite the expected results myself before using them.
 
 ## 4.2 Bonus: other places I used AI
 
-I used several AI tools for this assignment, and I want to be open about how. ChatGPT, Claude, DeepSeek and Grok each produced a draft answer from the assignment text. Gemini acted as a judge (LLM-as-a-judge): it scored the drafts against one shared rubric, so I could compare them on equal terms and see where they contradicted the story.
+I used several AI tools for this assignment, and I want to be open about how. ChatGPT, Claude, DeepSeek and Grok each produced a draft answer from the assignment text. Gemini acted as a judge (LLM-as-a-judge): it scored the drafts against one shared rubric, so I could compare them fairly and see where they contradicted the story.
 
 I then took the strongest parts of each draft, checked them against the story, the log and the pod table, and combined them into this document, with Claude helping me edit. I removed what the story does not support, for example an error message for the 50 MB limit, which the story explicitly rules out. Claude Code also helped me build an optional companion repository: a generator of byte-exact test files for the 50 MB cases and a small simulation of the Part 3 failure. Nothing in this document claims that tests were run against the real product.

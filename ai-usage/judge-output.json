@@ -1,0 +1,106 @@
+{
+"Answer A": {
+"scores": {
+"arith": 2,
+"ambig": 1,
+"layer": 1,
+"observe": 1,
+"formats": 0,
+"neg": 0,
+"prio": 1,
+"data": 1,
+"honest": 2,
+"concise": 2
+},
+"notes": {
+"arith": "All stated image sizes and totals (49.9 MB, 50.0 MB, 50.1 MB, 48 MB/54 MB, 55 MB) are internally consistent with the decimal 50,000,000-byte assumption, though exact byte counts and limit-minus-one/plus-one byte boundaries are not given.",
+"ambig": "Covers unit, stop-vs-skip, and 'first images' order, but does not address the stage at which image size is measured.",
+"layer": "Checks PostgreSQL and MySQL state in TC-50-07, but does not test at the extraction stage or with a mocked AI.",
+"observe": "Asks in open questions whether the silent drop is logged server-side, but includes no test case or assertion verifying logs or metrics.",
+"formats": "Does not mention DOC/DOCX, PDF, XLS/XLSX, PPT, or GIF.",
+"neg": "Includes a single oversized image (55 MB) and a text-only-after-drop case, but omits corrupt, zero-byte, EMF, or non-T_ template cases.",
+"prio": "Uses 'Critical' and 'High' labels rather than P1/P2 or an explicit risk ranking.",
+"data": "Specifies image counts and sizes (e.g., 10 MB x 4 + 10.1 MB), but omits exact byte values and instructions on how to generate the test files.",
+"honest": "Explicitly marks undefined behaviors as open questions without inventing product rules or presenting assumptions as requirements.",
+"concise": "Well-structured, direct, and actionable without fluff."
+}
+},
+"Answer B": {
+"scores": {
+"arith": 2,
+"ambig": 2,
+"layer": 1,
+"observe": 1,
+"formats": 0,
+"neg": 0,
+"prio": 1,
+"data": 1,
+"honest": 2,
+"concise": 1
+},
+"notes": {
+"arith": "Byte totals and +/-1 byte values under decimal MB (49,999,999 bytes, 50,000,000 bytes, 50,000,001 bytes, and MB sums in TC-IMG-004 through TC-IMG-008) are accurate.",
+"ambig": "Addresses MB unit (50,000,000 vs 52,428,800 bytes), stop-vs-skip, 'first images' order, and measurement stage before resizing/encoding.",
+"layer": "Mentions checking PostgreSQL and MySQL records, but does not assert enforcement at the extraction stage or with a mocked AI.",
+"observe": "Raises server-side logging in open question Q05, but lacks a concrete test step or assertion for a log line or metric.",
+"formats": "Specifies DOCX fixtures throughout, but does not cover DOC, PDF, XLS/XLSX, PPT, or GIF.",
+"neg": "Tests an oversized single image (50.000001 MB) and text-only field after drop, but omits corrupt, zero-byte, EMF, and non-T_ template cases.",
+"prio": "Uses 'Critical' and 'High' labels rather than P1/P2 or an explicit risk-ordered ranking.",
+"data": "Gives exact byte counts for boundary cases and MB sizes for others, but does not document how to generate the test fixtures.",
+"honest": "Clearly separates working assumptions and open questions from confirmed requirements and avoids fabricating behavior.",
+"concise": "Thorough and well-organized, though repetitive across preconditions, tables, and a summary section that could be trimmed."
+}
+},
+"Answer C": {
+"scores": {
+"arith": 2,
+"ambig": 2,
+"layer": 1,
+"observe": 1,
+"formats": 0,
+"neg": 0,
+"prio": 2,
+"data": 1,
+"honest": 2,
+"concise": 1
+},
+"notes": {
+"arith": "Reported totals and running sums (49.9 MB, 50.0 MB = 52,428,800 bytes, 50.1 MB, 30/45/55/57 MB, 45/55 MB, 25/50/55 MB, 40 MB = 41,943,040 bytes, 10.1/30.1/50.1 MB) are all accurate.",
+"ambig": "Addresses MB unit (1,000,000 vs 1,048,576 bytes), stop-vs-skip, 'first images' order, and size measurement stage.",
+"layer": "Checks PostgreSQL and MySQL data in TC-07, but does not test at the extraction stage or with a mocked AI.",
+"observe": "Asks in OQ-7 whether dropped images are logged or stored, but includes no test case or assertion verifying logs or metrics.",
+"formats": "Mentions DOCX and asks about a GIF source document in OQ-8, but does not cover DOC, PDF, XLS/XLSX, or PPT.",
+"neg": "Includes dropping an image to leave text only (TC-05), but omits corrupt, zero-byte, EMF, and non-T_ template cases.",
+"prio": "Assigns explicit P1 – High and P2 – Medium priorities to each test case.",
+"data": "Provides explicit image sizes and running totals, but omits exact byte values for most cases and fixture-generation steps.",
+"honest": "Flags open questions without inventing behavior and states assumptions clearly.",
+"concise": "Actionable test cases, but verbose HTML-like table markup and repeated precondition blocks make it heavier than needed."
+}
+},
+"Answer D": {
+"scores": {
+"arith": 2,
+"ambig": 2,
+"layer": 1,
+"observe": 2,
+"formats": 0,
+"neg": 0,
+"prio": 2,
+"data": 1,
+"honest": 2,
+"concise": 2
+},
+"notes": {
+"arith": "All image sizes and totals (49.9 MB, 50.0 MB, 50.1 MB, 45.0/49.0/51.0/51.5 MB, 60.00 MB, 49.0/51.0 MB) are arithmetically accurate.",
+"ambig": "Surfaces decimal vs binary MB, stop-vs-skip, document vs extraction order, and measurement/drop stages.",
+"layer": "Includes database verification in TC-07, but does not assert enforcement at the extraction stage or via a mocked AI.",
+"observe": "Explicitly checks for a server-side log line with request ID and image count in TC-03 and flags missing logs as an observability defect.",
+"formats": "Specifies DOCX files only and does not cover DOC, PDF, XLS/XLSX, PPT, or GIF.",
+"neg": "Tests a 60.00 MB single image and a drop leaving an Upload field with text only, but omits corrupt, zero-byte, EMF, and non-T_ template cases.",
+"prio": "Marks all test cases with explicit priority P1.",
+"data": "Specifies exact counts and sizes in MB, but omits exact byte values and generation instructions for the test files.",
+"honest": "Keeps open questions pending PM input without inventing requirements or claiming unconfirmed behavior.",
+"concise": "Crisp, practical, and easy to execute directly without trimming."
+}
+}
+}

@@ -25,7 +25,7 @@ Companion page (GitHub Pages, once enabled): <https://genstek.github.io/QA-compa
 | One offline HTML file with everything inlined | `python3 tools/build_single_html.py` → `dist/qa-companion.html` (also a CI artifact) |
 | Test data for the 50 MB rule (exact-size images, DOCX, manifest) | `test-data-factory/` (see [its README](test-data-factory/README.md)) |
 | Part 3 helpers: log triage, PostgreSQL/MySQL reconcile | `tools/log_triage.py`, `tools/reconcile.py`, samples in `tools/samples/` |
-| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **83 tests** (76 desktop + 7 mobile) |
+| End-to-end tests of the page (Playwright, `data-testid` selectors) | `tests/*.spec.ts`: **87 tests** (80 desktop + 7 mobile) |
 | Python tests (factory, oracle, tools, sync, readiness check, single-file build) | `test-data-factory/test_*.py`, `tools/test_*.py`: **46 tests** |
 | CI | `.github/workflows/ci.yml` |
 
@@ -73,14 +73,14 @@ CI fails if `ANSWERS.md` is out of date and prints the readiness report on every
 
 ## Before submitting
 
-1. Run `ai-usage/prompt.md` (the prompt quoted in Part 4.1) unchanged in each tool, following
-   `ai-usage/RUN-PROTOCOL.md`, and save the answers as `ai-usage/<tool>/raw.md`.
-2. In the Word document, Part 4: paste the raw response of the main tool, keep only the changes that
-   really happened, rewrite the reflection and 4.2 in your own words, and remove every `[DRAFT]`,
-   `[CHECK]`, `[FILL IN]` and `[PASTE]` marker.
-3. Remove the invisible direction marks around the Hebrew test strings (TC-02, TC-09), or the
-   250-character test data is two characters off per copy.
-4. `python3 tools/check_submission.py` reports 0 blockers; then `python3 tools/sync_answers.py`.
+1. `python3 tools/check_submission.py` reports 0 blockers (placeholders, invisible direction marks
+   around the Hebrew test strings, document properties).
+2. `python3 tools/sync_answers.py`, so the page shows the current text of the document.
+3. Open the .docx in Word, save it, and export it as PDF (`QA_Home_Assignment_Gennady_Glukhov.pdf`).
+   The PDF is the file to send.
+
+To add or re-run an AI tool for Part 4, follow [`ai-usage/README.md`](ai-usage/README.md) and
+[`ai-usage/RUN-PROTOCOL.md`](ai-usage/RUN-PROTOCOL.md).
 
 ## Publish the page
 

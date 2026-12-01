@@ -154,9 +154,13 @@ async function loadAnswers() {
 function scrollAnswers(params) {
   const tc = params.get('tc');
   if (!tc) return;
-  // A test case title is an h3 heading or the header row of its table.
+  // A test case title is an h3 heading or the header row of its table, written
+  // "TC-04 Title" or "TC-04. Title".
   const heading = [...document.querySelectorAll('[data-testid="answers-body"] h3, [data-testid="answers-body"] th')]
-    .find((h) => h.textContent.trim().startsWith(`${tc} `));
+    .find((h) => {
+      const text = h.textContent.trim();
+      return text.startsWith(`${tc} `) || text.startsWith(`${tc}.`);
+    });
   if (heading) {
     heading.scrollIntoView({ block: 'start' });
     heading.classList.add('flash');
