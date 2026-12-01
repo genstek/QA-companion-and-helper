@@ -4,7 +4,8 @@
 
 export const LIMITS = { binary: 50 * 1024 * 1024, decimal: 50 * 1000 * 1000 };
 export const POLICIES = ['stop', 'skip'];
-export const ASSUMPTION = { unit: 'binary', policy: 'stop', inclusive: true };
+// Working assumption A2 of the submission: decimal MB, stop at the first image that does not fit, inclusive.
+export const ASSUMPTION = { unit: 'decimal', policy: 'stop', inclusive: true };
 
 export function interpretationKey(unit, policy, inclusive) {
   return `${unit}-${policy}-${inclusive ? 'incl' : 'excl'}`;

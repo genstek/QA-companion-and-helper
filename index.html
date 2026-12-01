@@ -43,27 +43,27 @@
           <h2>Part 1 · Story analysis</h2>
           <p class="meta">35% of the score</p>
           <ul>
-            <li>9 risks, ranked by likelihood and impact. The top one is the <strong>silent image drop</strong> at 50 MB.</li>
-            <li>5 clarifying questions, each tied to a stated working assumption.</li>
-            <li>An automate-vs-manual split, from API-level boundary checks to a scored evaluation of AI quality.</li>
+            <li>Contradictions found line by line, then <strong>10 risks</strong> ranked from the silent image drop down.</li>
+            <li>5 clarifying questions, each with why it changes the test result.</li>
+            <li>What to automate and what stays manual: structure of AI output yes, exact wording never.</li>
           </ul>
         </article>
         <article class="card">
           <h2>Part 2 · Test cases</h2>
           <p class="meta">25% of the score</p>
           <ul>
-            <li>A ranked coverage decision, plus what is deliberately left out.</li>
-            <li>14 executable test cases with exact byte values and the arithmetic behind them.</li>
-            <li>Test data from a <a href="#automation">reproducible factory</a> that generates exact-size, colour-coded images.</li>
+            <li>A ranked coverage decision and what is consciously left out.</li>
+            <li><strong>12 test cases</strong> with exact data, steps, expected results and SQL checks.</li>
+            <li>The TC-05 files can be <a href="#lab">downloaded byte-exact</a> from the 50 MB lab.</li>
           </ul>
         </article>
         <article class="card">
           <h2>Part 3 · Investigation</h2>
           <p class="meta">25% of the score</p>
           <ul>
-            <li>Document Processing finishes, but the <strong>Item Service never acknowledges</strong> the completion event.</li>
-            <li>One of two Item Service pods is in CrashLoopBackOff. That is consistent with roughly 30% of uploads failing.</li>
-            <li>A cross-database reconcile, data recovery, and a Go/No-Go message with clear criteria.</li>
+            <li>Document Processing finishes; the <strong>Item Service never acknowledges</strong>; the lost handoff is only a WARN.</li>
+            <li>Crashes alone cannot explain 30%: the bad pod must receive events while it cannot process them.</li>
+            <li>Orphan check across PostgreSQL and MySQL, recovery, and a conditional Go/No-Go.</li>
           </ul>
         </article>
         <article class="card">
@@ -79,7 +79,7 @@
 
       <h2 class="section-title">Try it</h2>
       <div class="grid">
-        <a class="card card-link" href="#tests" data-testid="go-tests"><h3>Test-case explorer</h3><p>Filter the 14 cases by priority, risk and automation; see which risks have no test.</p></a>
+        <a class="card card-link" href="#tests" data-testid="go-tests"><h3>Test-case explorer</h3><p>Filter the 12 cases by priority, risk and automation; see which risks have no test.</p></a>
         <a class="card card-link" href="#lab" data-testid="go-lab"><h3>50 MB lab</h3><p>Which images survive under each reading of the rule. Download byte-exact test documents.</p></a>
         <a class="card card-link" href="#incident" data-testid="go-incident"><h3>Incident lab</h3><p>Simulate the production bug: two Item Service pods, one crashing. Triage logs, reconcile databases, decide Go/No-Go.</p></a>
         <a class="card card-link" href="#ai-review" data-testid="go-ai"><h3>AI comparison</h3><p>Same prompt, same rubric, five tools. Compare answers side by side and check the LLM judge against human scores.</p></a>
@@ -90,16 +90,17 @@
         <table>
           <thead><tr><th>ID</th><th>Assumption</th><th>Question</th></tr></thead>
           <tbody>
-            <tr><td>A1</td><td>"50 MB" means 52,428,800 bytes (50 × 1024²). A dataset of 51,000,000 bytes tells the two readings apart.</td><td>Q1</td></tr>
-            <tr><td>A2</td><td>"First images" means order of appearance in the document.</td><td>Q1</td></tr>
-            <tr><td>A3</td><td>The first image that does not fit and every image after it are dropped; exactly 50 MB is allowed.</td><td>Q1</td></tr>
-            <tr><td>A4</td><td>Size is measured on each embedded image file, before any conversion.</td><td>Q1</td></tr>
-            <tr><td>A5</td><td>The "T_" check is case-sensitive, on the internal subtype identifier.</td><td>—</td></tr>
-            <tr><td>A6</td><td>The 250-character limit counts Unicode code points, in both UI and API.</td><td>Q5</td></tr>
+            <tr><td>A1</td><td>The 250-character limit counts user-visible characters (an emoji is one), on client and API.</td><td>Q3</td></tr>
+            <tr><td>A2</td><td>"First images" means document order; 50 MB = 50,000,000 bytes; images after the one that crosses the limit are dropped.</td><td>Q2</td></tr>
+            <tr><td>A3</td><td>Languages tested: Latin (English), CJK (Simplified Chinese, Japanese) and RTL (Hebrew).</td><td>Q3</td></tr>
+            <tr><td>A4</td><td>Template scope is decided by the internal subtype; the "T_" check is case-sensitive.</td><td>—</td></tr>
+            <tr><td>A5</td><td>QA and Staging run the same services with fewer replicas; read-only SQL in QA; no kubectl.</td><td>—</td></tr>
+            <tr><td>A6</td><td>Item creation is asynchronous: the spinner follows a Notification Service event.</td><td>—</td></tr>
+            <tr><td>A7</td><td>The Part 3 log belongs to one of the failed uploads (to be confirmed: it is dated a Wednesday).</td><td>—</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">The official submission is the Word document <code>docs/QA_Home_Assignment_Gennady_Glukhov.docx</code>, built from <code>docs/ANSWERS.md</code>.</p>
+      <p class="note">The official submission is the Word document <code>docs/QA_Home_Assignment_Gennady_Glukhov.docx</code>. The Full answers tab shows the same text.</p>
     </section>
 
     <!-- ============================================================= Answers -->
@@ -176,7 +177,8 @@ python3 -m pytest -q test-data-factory tools
 npx playwright test
 python3 test-data-factory/factory.py build boundary-above
 python3 tools/log_triage.py tools/samples/doc-processing.log
-python3 tools/build_docx.py
+python3 tools/sync_answers.py        # Full answers tab from the .docx
+python3 tools/check_submission.py    # placeholders left in the .docx?
 python3 tools/build_single_html.py   # one offline HTML file in dist/</code></pre>
         <p class="note">CI runs the pytest and Playwright suites on every push and pull request (<code>.github/workflows/ci.yml</code>).</p>
       </div>

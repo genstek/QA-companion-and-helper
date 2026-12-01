@@ -141,7 +141,7 @@ async function loadAnswers() {
     for (const h of article.querySelectorAll('h1')) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = h.textContent.replace(/\s+—.*$/, '');
+      button.textContent = h.textContent.replace(/^(Part \d+)[.\s—].*$/, '$1');
       button.addEventListener('click', () => h.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       toc.append(button);
     }
@@ -154,8 +154,9 @@ async function loadAnswers() {
 function scrollAnswers(params) {
   const tc = params.get('tc');
   if (!tc) return;
-  const heading = [...document.querySelectorAll('[data-testid="answers-body"] h3')]
-    .find((h) => h.textContent.startsWith(`${tc} `));
+  // A test case title is an h3 heading or the header row of its table.
+  const heading = [...document.querySelectorAll('[data-testid="answers-body"] h3, [data-testid="answers-body"] th')]
+    .find((h) => h.textContent.trim().startsWith(`${tc} `));
   if (heading) {
     heading.scrollIntoView({ block: 'start' });
     heading.classList.add('flash');
